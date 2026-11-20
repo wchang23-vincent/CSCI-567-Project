@@ -16,6 +16,57 @@
       "b36_mean_prob_original_wrong_label": 0.27872888113551414,
       "b36_mean_prob_corrected_label": 0.5944512635938678,
       "n_slice_b_with_corrected": 36
+    },
+    "vgg19": {
+      "acc_original_labels": 0.9356,
+      "n_acc_original_labels": 10000,
+      "acc_corrected_labels": 0.9376878381085955,
+      "n_acc_corrected_labels": 9982,
+      "acc_slice_a_correct": 0.9388698974462095,
+      "n_slice_a": 9946,
+      "b_rate_original_wrong_label": 0.3333333333333333,
+      "b_mean_prob_original_wrong_label": 0.33536145912974163,
+      "n_slice_b": 54,
+      "b36_rate_original_wrong_label": 0.3055555555555556,
+      "b36_rate_corrected_label": 0.6111111111111112,
+      "b36_rate_other": 0.08333333333333333,
+      "b36_mean_prob_original_wrong_label": 0.3149651792341297,
+      "b36_mean_prob_corrected_label": 0.5904308781848923,
+      "n_slice_b_with_corrected": 36
+    },
+    "resnet18": {
+      "acc_original_labels": 0.9486,
+      "n_acc_original_labels": 10000,
+      "acc_corrected_labels": 0.9505109196553797,
+      "n_acc_corrected_labels": 9982,
+      "acc_slice_a_correct": 0.9520410215161874,
+      "n_slice_a": 9946,
+      "b_rate_original_wrong_label": 0.3148148148148148,
+      "b_mean_prob_original_wrong_label": 0.3328518086920646,
+      "n_slice_b": 54,
+      "b36_rate_original_wrong_label": 0.3055555555555556,
+      "b36_rate_corrected_label": 0.5277777777777778,
+      "b36_rate_other": 0.16666666666666666,
+      "b36_mean_prob_original_wrong_label": 0.32542293466078714,
+      "b36_mean_prob_corrected_label": 0.50925453252162,
+      "n_slice_b_with_corrected": 36
+    },
+    "resnet50": {
+      "acc_original_labels": 0.9476,
+      "n_acc_original_labels": 10000,
+      "acc_corrected_labels": 0.9494089360849529,
+      "n_acc_corrected_labels": 9982,
+      "acc_slice_a_correct": 0.9508345063342047,
+      "n_slice_a": 9946,
+      "b_rate_original_wrong_label": 0.35185185185185186,
+      "b_mean_prob_original_wrong_label": 0.3446909694433753,
+      "n_slice_b": 54,
+      "b36_rate_original_wrong_label": 0.3611111111111111,
+      "b36_rate_corrected_label": 0.5555555555555556,
+      "b36_rate_other": 0.08333333333333333,
+      "b36_mean_prob_original_wrong_label": 0.3584751244003607,
+      "b36_mean_prob_corrected_label": 0.5346151049270141,
+      "n_slice_b_with_corrected": 36
     }
   },
   "prevalence_curve": {
@@ -25,7 +76,10 @@
     "n_mislabeled_used": 36,
     "n_ambiguous_dropped": 18,
     "models": [
-      "vgg11"
+      "vgg11",
+      "vgg19",
+      "resnet18",
+      "resnet50"
     ],
     "rows": [
       {
@@ -36,7 +90,16 @@
         "actual_prevalence": 0.0036064916850330597,
         "vgg11_mean_acc": 0.9229613303947104,
         "vgg11_std_acc": 1.1102230246251565e-16,
-        "vgg11_sem_acc": 1.1102230246251566e-17
+        "vgg11_sem_acc": 1.1102230246251566e-17,
+        "vgg19_mean_acc": 0.9376878381085959,
+        "vgg19_std_acc": 4.440892098500626e-16,
+        "vgg19_sem_acc": 4.4408920985006264e-17,
+        "resnet18_mean_acc": 0.9505109196553798,
+        "resnet18_std_acc": 1.1102230246251565e-16,
+        "resnet18_sem_acc": 1.1102230246251566e-17,
+        "resnet50_mean_acc": 0.9494089360849529,
+        "resnet50_std_acc": 0.0,
+        "resnet50_sem_acc": 0.0
       },
       {
         "target_prevalence": 0.01,
@@ -46,7 +109,16 @@
         "actual_prevalence": 0.01,
         "vgg11_mean_acc": 0.9208666666666665,
         "vgg11_std_acc": 0.0034987387498220256,
-        "vgg11_sem_acc": 0.0003498738749822026
+        "vgg11_sem_acc": 0.0003498738749822026,
+        "vgg19_mean_acc": 0.9352277777777778,
+        "vgg19_std_acc": 0.0033518881725063086,
+        "vgg19_sem_acc": 0.0003351888172506309,
+        "resnet18_mean_acc": 0.9475333333333333,
+        "resnet18_std_acc": 0.0028214018930268186,
+        "resnet18_sem_acc": 0.0002821401893026819,
+        "resnet50_mean_acc": 0.9465666666666667,
+        "resnet50_std_acc": 0.0031619165152455713,
+        "resnet50_sem_acc": 0.00031619165152455713
       },
       {
         "target_prevalence": 0.02,
@@ -56,7 +128,16 @@
         "actual_prevalence": 0.02,
         "vgg11_mean_acc": 0.9179944444444444,
         "vgg11_std_acc": 0.006031243243455561,
-        "vgg11_sem_acc": 0.0006031243243455561
+        "vgg11_sem_acc": 0.0006031243243455561,
+        "vgg19_mean_acc": 0.9326055555555555,
+        "vgg19_std_acc": 0.004806563799176658,
+        "vgg19_sem_acc": 0.0004806563799176658,
+        "resnet18_mean_acc": 0.9433833333333332,
+        "resnet18_std_acc": 0.004163402425070921,
+        "resnet18_sem_acc": 0.0004163402425070921,
+        "resnet50_mean_acc": 0.9435055555555556,
+        "resnet50_std_acc": 0.004320990255731136,
+        "resnet50_sem_acc": 0.00043209902557311364
       },
       {
         "target_prevalence": 0.03,
@@ -66,7 +147,16 @@
         "actual_prevalence": 0.03,
         "vgg11_mean_acc": 0.9156833333333333,
         "vgg11_std_acc": 0.006527059062089137,
-        "vgg11_sem_acc": 0.0006527059062089136
+        "vgg11_sem_acc": 0.0006527059062089136,
+        "vgg19_mean_acc": 0.9292166666666668,
+        "vgg19_std_acc": 0.006185579106994663,
+        "vgg19_sem_acc": 0.0006185579106994663,
+        "resnet18_mean_acc": 0.94,
+        "resnet18_std_acc": 0.005906681715556446,
+        "resnet18_sem_acc": 0.0005906681715556446,
+        "resnet50_mean_acc": 0.939125,
+        "resnet50_std_acc": 0.00498800644880631,
+        "resnet50_sem_acc": 0.0004988006448806311
       },
       {
         "target_prevalence": 0.04,
@@ -76,7 +166,16 @@
         "actual_prevalence": 0.04,
         "vgg11_mean_acc": 0.9120999999999999,
         "vgg11_std_acc": 0.008372345719062623,
-        "vgg11_sem_acc": 0.0008372345719062623
+        "vgg11_sem_acc": 0.0008372345719062623,
+        "vgg19_mean_acc": 0.9269888888888889,
+        "vgg19_std_acc": 0.006680162266085648,
+        "vgg19_sem_acc": 0.0006680162266085648,
+        "resnet18_mean_acc": 0.9347555555555556,
+        "resnet18_std_acc": 0.006486605382071274,
+        "resnet18_sem_acc": 0.0006486605382071274,
+        "resnet50_mean_acc": 0.9344555555555556,
+        "resnet50_std_acc": 0.006221220157405906,
+        "resnet50_sem_acc": 0.0006221220157405906
       },
       {
         "target_prevalence": 0.05,
@@ -86,7 +185,16 @@
         "actual_prevalence": 0.05,
         "vgg11_mean_acc": 0.909138888888889,
         "vgg11_std_acc": 0.008928254844475549,
-        "vgg11_sem_acc": 0.0008928254844475549
+        "vgg11_sem_acc": 0.0008928254844475549,
+        "vgg19_mean_acc": 0.922625,
+        "vgg19_std_acc": 0.007539236358978505,
+        "vgg19_sem_acc": 0.0007539236358978505,
+        "resnet18_mean_acc": 0.9308472222222223,
+        "resnet18_std_acc": 0.0070936607719955195,
+        "resnet18_sem_acc": 0.000709366077199552,
+        "resnet50_mean_acc": 0.9325555555555556,
+        "resnet50_std_acc": 0.008255002224614772,
+        "resnet50_sem_acc": 0.0008255002224614773
       },
       {
         "target_prevalence": 0.06,
@@ -96,7 +204,16 @@
         "actual_prevalence": 0.06,
         "vgg11_mean_acc": 0.9065333333333334,
         "vgg11_std_acc": 0.010101375043912475,
-        "vgg11_sem_acc": 0.0010101375043912474
+        "vgg11_sem_acc": 0.0010101375043912474,
+        "vgg19_mean_acc": 0.91955,
+        "vgg19_std_acc": 0.009231151968560954,
+        "vgg19_sem_acc": 0.0009231151968560954,
+        "resnet18_mean_acc": 0.9263833333333332,
+        "resnet18_std_acc": 0.008409832208657781,
+        "resnet18_sem_acc": 0.0008409832208657781,
+        "resnet50_mean_acc": 0.9268666666666667,
+        "resnet50_std_acc": 0.008528644545165297,
+        "resnet50_sem_acc": 0.0008528644545165297
       },
       {
         "target_prevalence": 0.07,
@@ -106,7 +223,16 @@
         "actual_prevalence": 0.07003891050583658,
         "vgg11_mean_acc": 0.9005447470817124,
         "vgg11_std_acc": 0.012144441997174326,
-        "vgg11_sem_acc": 0.0012144441997174325
+        "vgg11_sem_acc": 0.0012144441997174325,
+        "vgg19_mean_acc": 0.9161284046692607,
+        "vgg19_std_acc": 0.010120079511862015,
+        "vgg19_sem_acc": 0.0010120079511862015,
+        "resnet18_mean_acc": 0.9220038910505838,
+        "resnet18_std_acc": 0.008368450385922618,
+        "resnet18_sem_acc": 0.0008368450385922618,
+        "resnet50_mean_acc": 0.9232684824902725,
+        "resnet50_std_acc": 0.008468377936861792,
+        "resnet50_sem_acc": 0.0008468377936861792
       },
       {
         "target_prevalence": 0.08,
@@ -116,7 +242,16 @@
         "actual_prevalence": 0.08,
         "vgg11_mean_acc": 0.9001333333333333,
         "vgg11_std_acc": 0.012011599332250418,
-        "vgg11_sem_acc": 0.0012011599332250418
+        "vgg11_sem_acc": 0.0012011599332250418,
+        "vgg19_mean_acc": 0.9132888888888887,
+        "vgg19_std_acc": 0.011534082613211807,
+        "vgg19_sem_acc": 0.0011534082613211807,
+        "resnet18_mean_acc": 0.9198666666666665,
+        "resnet18_std_acc": 0.009220588878117233,
+        "resnet18_sem_acc": 0.0009220588878117233,
+        "resnet50_mean_acc": 0.9210444444444444,
+        "resnet50_std_acc": 0.009596578608423643,
+        "resnet50_sem_acc": 0.0009596578608423642
       },
       {
         "target_prevalence": 0.09,
@@ -126,7 +261,16 @@
         "actual_prevalence": 0.09,
         "vgg11_mean_acc": 0.8952500000000001,
         "vgg11_std_acc": 0.009672771061076552,
-        "vgg11_sem_acc": 0.0009672771061076552
+        "vgg11_sem_acc": 0.0009672771061076552,
+        "vgg19_mean_acc": 0.9091,
+        "vgg19_std_acc": 0.009417536832951608,
+        "vgg19_sem_acc": 0.0009417536832951607,
+        "resnet18_mean_acc": 0.912675,
+        "resnet18_std_acc": 0.009349164401164426,
+        "resnet18_sem_acc": 0.0009349164401164427,
+        "resnet50_mean_acc": 0.9135000000000001,
+        "resnet50_std_acc": 0.008485281374238582,
+        "resnet50_sem_acc": 0.0008485281374238582
       },
       {
         "target_prevalence": 0.1,
@@ -136,7 +280,16 @@
         "actual_prevalence": 0.1,
         "vgg11_mean_acc": 0.8912500000000003,
         "vgg11_std_acc": 0.011702161613127432,
-        "vgg11_sem_acc": 0.001170216161312743
+        "vgg11_sem_acc": 0.001170216161312743,
+        "vgg19_mean_acc": 0.9044722222222222,
+        "vgg19_std_acc": 0.011268982613164441,
+        "vgg19_sem_acc": 0.001126898261316444,
+        "resnet18_mean_acc": 0.90875,
+        "resnet18_std_acc": 0.009633523963255453,
+        "resnet18_sem_acc": 0.0009633523963255453,
+        "resnet50_mean_acc": 0.9084166666666667,
+        "resnet50_std_acc": 0.0089274770052357,
+        "resnet50_sem_acc": 0.0008927477005235701
       },
       {
         "target_prevalence": 0.11,
@@ -146,7 +299,16 @@
         "actual_prevalence": 0.11009174311926606,
         "vgg11_mean_acc": 0.8903975535168197,
         "vgg11_std_acc": 0.013633245663196894,
-        "vgg11_sem_acc": 0.0013633245663196895
+        "vgg11_sem_acc": 0.0013633245663196895,
+        "vgg19_mean_acc": 0.9044648318042815,
+        "vgg19_std_acc": 0.011361339875532271,
+        "vgg19_sem_acc": 0.0011361339875532272,
+        "resnet18_mean_acc": 0.906697247706422,
+        "resnet18_std_acc": 0.01024802536881246,
+        "resnet18_sem_acc": 0.001024802536881246,
+        "resnet50_mean_acc": 0.9085321100917428,
+        "resnet50_std_acc": 0.010532449283644338,
+        "resnet50_sem_acc": 0.0010532449283644338
       },
       {
         "target_prevalence": 0.12,
@@ -156,7 +318,16 @@
         "actual_prevalence": 0.12,
         "vgg11_mean_acc": 0.8876,
         "vgg11_std_acc": 0.013350655414622907,
-        "vgg11_sem_acc": 0.0013350655414622907
+        "vgg11_sem_acc": 0.0013350655414622907,
+        "vgg19_mean_acc": 0.9009333333333334,
+        "vgg19_std_acc": 0.014337828752406453,
+        "vgg19_sem_acc": 0.0014337828752406453,
+        "resnet18_mean_acc": 0.9016666666666667,
+        "resnet18_std_acc": 0.011298967504452192,
+        "resnet18_sem_acc": 0.0011298967504452192,
+        "resnet50_mean_acc": 0.9045333333333333,
+        "resnet50_std_acc": 0.012723731108968525,
+        "resnet50_sem_acc": 0.0012723731108968525
       },
       {
         "target_prevalence": 0.13,
@@ -166,7 +337,16 @@
         "actual_prevalence": 0.1299638989169675,
         "vgg11_mean_acc": 0.8840072202166066,
         "vgg11_std_acc": 0.015766339490634343,
-        "vgg11_sem_acc": 0.0015766339490634342
+        "vgg11_sem_acc": 0.0015766339490634342,
+        "vgg19_mean_acc": 0.8958483754512635,
+        "vgg19_std_acc": 0.015242824645159456,
+        "vgg19_sem_acc": 0.0015242824645159455,
+        "resnet18_mean_acc": 0.8984837545126354,
+        "resnet18_std_acc": 0.01200902404984364,
+        "resnet18_sem_acc": 0.001200902404984364,
+        "resnet50_mean_acc": 0.8996750902527075,
+        "resnet50_std_acc": 0.01164555135663087,
+        "resnet50_sem_acc": 0.001164555135663087
       },
       {
         "target_prevalence": 0.14,
@@ -176,7 +356,16 @@
         "actual_prevalence": 0.14007782101167315,
         "vgg11_mean_acc": 0.8815953307392997,
         "vgg11_std_acc": 0.015390617623797646,
-        "vgg11_sem_acc": 0.0015390617623797646
+        "vgg11_sem_acc": 0.0015390617623797646,
+        "vgg19_mean_acc": 0.8934630350194552,
+        "vgg19_std_acc": 0.014091621132023112,
+        "vgg19_sem_acc": 0.001409162113202311,
+        "resnet18_mean_acc": 0.8943190661478602,
+        "resnet18_std_acc": 0.012556945339473905,
+        "resnet18_sem_acc": 0.0012556945339473905,
+        "resnet50_mean_acc": 0.8963035019455254,
+        "resnet50_std_acc": 0.013049530223917508,
+        "resnet50_sem_acc": 0.0013049530223917508
       },
       {
         "target_prevalence": 0.15,
@@ -186,10 +375,39 @@
         "actual_prevalence": 0.15,
         "vgg11_mean_acc": 0.8759583333333335,
         "vgg11_std_acc": 0.01275918786600464,
-        "vgg11_sem_acc": 0.001275918786600464
+        "vgg11_sem_acc": 0.001275918786600464,
+        "vgg19_mean_acc": 0.8868333333333334,
+        "vgg19_std_acc": 0.015542504445694855,
+        "vgg19_sem_acc": 0.0015542504445694855,
+        "resnet18_mean_acc": 0.8867916666666668,
+        "resnet18_std_acc": 0.011442109726794271,
+        "resnet18_sem_acc": 0.0011442109726794271,
+        "resnet50_mean_acc": 0.8911250000000002,
+        "resnet50_std_acc": 0.012142884862246607,
+        "resnet50_sem_acc": 0.0012142884862246608
       }
     ]
   },
-  "crossovers": {},
+  "crossovers": {
+    "vgg11_overtakes_vgg19": [],
+    "resnet18_overtakes_resnet50": [
+      {
+        "between_prevalence": [
+          0.02,
+          0.03
+        ],
+        "gap_before_large_minus_small": 0.0001222222222223568,
+        "gap_after_large_minus_small": -0.0008749999999999591
+      },
+      {
+        "between_prevalence": [
+          0.09,
+          0.1
+        ],
+        "gap_before_large_minus_small": 0.0008250000000000757,
+        "gap_after_large_minus_small": -0.0003333333333332966
+      }
+    ]
+  },
   "n_excluded_no_single_corrected_label": 18
 }

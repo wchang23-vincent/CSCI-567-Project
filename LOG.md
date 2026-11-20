@@ -437,3 +437,84 @@ had to be rendered and looked at):
   subtitle crowded each other. Replaced with a single shared `supxlabel` and retuned spacing.
 
 **Phase 1 results so far**: VGG-11 92.07%, VGG-19 93.56% test accuracy on original labels.
+
+
+---
+
+## 2026-11-20 04:58 — Phase 1 complete (sanity reproduction, seed 0, C1 `orig`, E=100)
+
+All four architectures trained. Runs renamed to `runs/phase1_<model>_orig_seed0`
+(`DEVIATIONS.md` item 8). Wall time for the four: 2389 s total.
+
+| model | test acc, original labels | train acc, own labels | wall | s/epoch |
+|---|---:|---:|---:|---:|
+| VGG-11 | **92.07%** | 99.990% | 154.6 s | 1.54 |
+| VGG-19 | **93.56%** | 99.990% | 313.6 s | 3.13 |
+| ResNet-18 | **94.86%** | 99.998% | 448.7 s | 4.49 |
+| ResNet-50 | **94.76%** | 99.998% | 1462.9 s | 14.63 |
+
+**Against TASK.md's gates:** ResNet-18 94.86% >= the 94% target and well above the ~93%
+"something is wrong" floor; VGG-11 92.07% >= the 91% target and above the ~90% floor. The
+pipeline is not debugged further; Phase 2 proceeds.
+
+Every model reaches ~99.99% accuracy on its own training labels, i.e. the training set is
+fully fit at E=100 under this recipe.
+
+### Accuracy on original vs corrected labels, and the slices
+
+| model | acc orig (n=10000) | acc corrected (n=9982) | slice (a) (n=9946) | slice (b) predicts the original wrong label (n=54) | slice (b) mean softmax prob on that wrong label (n=54) |
+|---|---:|---:|---:|---:|---:|
+| VGG-11 | 92.07% | 92.30% | 92.41% | 29.63% | 0.2698 |
+| VGG-19 | 93.56% | 93.77% | 93.89% | 33.33% | 0.3354 |
+| ResNet-18 | 94.86% | 95.05% | 95.20% | 31.48% | 0.3329 |
+| ResNet-50 | 94.76% | 94.94% | 95.08% | 35.19% | 0.3447 |
+
+On the 36 slice-(b) examples that have a single corrected label:
+
+| model | predicts original wrong label | predicts corrected label | predicts something else |
+|---|---:|---:|---:|
+| VGG-11 | 30.56% | 61.11% | 8.33% |
+| VGG-19 | 30.56% | 61.11% | 8.33% |
+| ResNet-18 | 30.56% | 52.78% | 16.67% |
+| ResNet-50 | 36.11% | 55.56% | 8.33% |
+
+All slice-(b) numbers rest on 54 (or 36) examples and are **low-n**; a single example moves the
+54-example rate by 1.85 pp and the 36-example rate by 2.78 pp. They are seed-0 single runs with
+no error bars. Phase 3's 5 seeds plus the bootstrap are what these become.
+
+The exclusion TASK.md asks about: **18 of the 54 were excluded** from every corrected-label
+number because they have no single corrected label (9 "neither", 4 multi-label, 5 ties), so
+accuracy on corrected labels is over 9982 of the 10000 test examples.
+
+### Prevalence sweep (`figures/phase1_prevalence.png`, `artifacts/phase1_metrics.json`)
+
+16 prevalence points from the natural 0.361% (n=9982 retained) up to 15.0% (n=240 retained),
+100 random removal draws at each, the same draws reused for every model. Accuracy is against
+corrected labels, so the sweep uses the 36 usable slice-(b) examples.
+
+Endpoints:
+
+| prevalence | n retained | VGG-11 | VGG-19 | ResNet-18 | ResNet-50 |
+|---|---:|---:|---:|---:|---:|
+| 0.361% (natural) | 9982 | 92.30% | 93.77% | 95.05% | 94.94% |
+| 15.0% | 240 | 87.60% | 88.68% | 88.68% | 89.11% |
+
+**Where the smaller model overtakes the larger one** (the quantity TASK.md asks to record),
+taken as a sign change of (large - small) across the grid:
+
+- **VGG-11 never overtakes VGG-19** anywhere in 0.361%-15%. The gap narrows from 1.47 pp at
+  natural prevalence to 1.08 pp at 15%, but does not close.
+- **ResNet-18 vs ResNet-50 cross twice**, between 2% and 3% and again between 9% and 10%. The
+  gaps at those crossings are tiny -- 0.012 pp and 0.083 pp before the sign change, 0.088 pp
+  and 0.033 pp after -- i.e. the two curves are within a hundredth of a percentage point of
+  each other there, which is well inside the spread of the 100 draws. Note also that ResNet-50
+  already starts *below* ResNet-18 on the full test set (94.76% vs 94.86%), so this pair is not
+  cleanly ordered by capacity to begin with.
+
+No interpretation of any of this is offered here; it is the students' to write.
+
+### Figure note
+
+The four end-of-line labels collided where VGG-19 and ResNet-18 converge at the right edge.
+`plot_prevalence` now nudges overlapping end labels apart vertically. Caught by rendering the
+figure and looking at it -- the palette validator checks color, not layout.

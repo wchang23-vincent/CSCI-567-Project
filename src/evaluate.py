@@ -199,6 +199,7 @@ def plot_prevalence(curve: dict, path: Path) -> None:
     ax.grid(axis="y")
     ax.set_axisbelow(True)
 
+    ends: list[tuple[float, str, str]] = []
     for i, name in enumerate(curve["models"]):
         mean = np.array([r[f"{name}_mean_acc"] for r in rows]) * 100.0
         sem = np.array([r[f"{name}_sem_acc"] for r in rows]) * 100.0
@@ -207,10 +208,20 @@ def plot_prevalence(curve: dict, path: Path) -> None:
             x, mean, yerr=1.96 * sem, marker=viz.marker_for(i), capsize=2.5,
             color=c, ecolor=c, label=name,
         )
-        # direct end-of-line label: relief for the low-contrast slots, and identity is then
-        # never carried by color alone
+        ends.append((float(mean[-1]), name, c))
+
+    # Direct end-of-line labels: relief for the low-contrast slots, so identity is never
+    # carried by color alone. Curves can converge at the right edge, so nudge labels apart
+    # vertically when they would overlap.
+    span = max(e[0] for e in ends) - min(e[0] for e in ends)
+    gap = max(0.035 * (ax.get_ylim()[1] - ax.get_ylim()[0]), 0.02 * max(span, 1.0))
+    placed: list[float] = []
+    for yv, name, c in sorted(ends):
+        if placed and yv - placed[-1] < gap:
+            yv = placed[-1] + gap
+        placed.append(yv)
         ax.annotate(
-            name, (x[-1], mean[-1]), textcoords="offset points", xytext=(6, 0),
+            name, (x[-1], yv), textcoords="offset points", xytext=(7, 0),
             va="center", fontsize=9, color=viz.TEXT_SECONDARY,
         )
 
