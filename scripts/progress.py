@@ -56,22 +56,37 @@ def main() -> None:
         print(f"  mean wall per finished run: {sum(secs)/max(1,len(secs)):.0f} s "
               f"({sum(secs)/3600:.2f} GPU-hours so far in Phase 3)")
 
-        # remaining estimate from this machine's measured per-model epoch costs
-        per_model = {}
+        # Remaining estimate. Prefer this machine's own finished runs for a model; for a model
+        # that has not finished anything yet, fall back to the Phase 0 timing run rather than
+        # borrowing another model's time -- ResNet-50 costs ~9x VGG-11 per epoch, so borrowing
+        # understates the total by hours.
+        per_model: dict[str, list[float]] = {}
         for n, m in finished.items():
             if m:
                 per_model.setdefault(m["model"], []).append(m["wall_seconds"])
         avg = {k: sum(v) / len(v) for k, v in per_model.items()}
-        rem = 0.0
-        for _, name in missing:
-            model = name.split("_")[0]
-            rem += avg.get(model, max(avg.values()) if avg else 0)
-        for name, ep in running.items():
-            model = name.split("_")[0]
-            rem += avg.get(model, 0) * (1 - ep / 100)
+
+        fallback: dict[str, float] = {}
+        tj = REPO / "artifacts" / "timing.json"
+        if tj.exists():
+            t = json.loads(tj.read_text(encoding="utf-8"))
+            epochs = 100
+            for k, spe in t.get("sec_per_epoch", {}).items():
+                fallback[k] = spe * epochs + 20.0   # +20 s one-off CUDA warmup per process
+
+        def cost(model: str) -> float:
+            if model in avg:
+                return avg[model]
+            return fallback.get(model, max(avg.values()) if avg else 0.0)
+
+        est_from_fallback = {m for _, n in missing for m in [n.split("_")[0]] if m not in avg}
+        rem = sum(cost(name.split("_")[0]) for _, name in missing)
+        rem += sum(cost(n.split("_")[0]) * (1 - ep / 100) for n, ep in running.items())
         if rem:
             eta = time.strftime("%H:%M", time.localtime(time.time() + rem))
-            print(f"  estimated remaining: {rem/3600:.2f} h  (ETA ~{eta})")
+            note = (f"  (models still estimated from the Phase 0 timing run: "
+                    f"{', '.join(sorted(est_from_fallback))})" if est_from_fallback else "")
+            print(f"  estimated remaining: {rem/3600:.2f} h  (ETA ~{eta}){note}")
 
     fails = RUNS / "failures.log"
     if fails.exists():
