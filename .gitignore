@@ -1,0 +1,19 @@
+# datasets, checkpoints, logits — never committed (TASK.md)
+external/cifar10/
+external/label-errors/
+external/cifar-10h/
+.venv/
+__pycache__/
+*.pyc
+
+# per-run outputs: logits and flagged predictions are large and regenerable
+runs/**/test_logits.npy
+runs/**/flagged_train_preds.npy
+runs/**/*.pt
+runs/**/*.pth
+runs/*.log
+runs/*.pid
+
+# large derived arrays
+artifacts/train_pred_probs.npy
+artifacts/_tmp_*
