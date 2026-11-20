@@ -518,3 +518,41 @@ No interpretation of any of this is offered here; it is the students' to write.
 The four end-of-line labels collided where VGG-19 and ResNet-18 converge at the right edge.
 `plot_prevalence` now nudges overlapping end labels apart vertically. Caught by rendering the
 figure and looking at it -- the palette validator checks color, not layout.
+
+
+---
+
+## 2026-11-20 05:05 — Phase 2 launched; a real bug in the native-Windows background launcher
+
+Launched `scripts/run_remaining.sh --with-secondary` detached via
+`scripts/launch_background.ps1`, which chains Phase 2 -> sanity gate -> Phase 3 (primary pair
+first, then the secondary ResNet pair) -> Phase 4, so the remaining ~13 h runs unattended.
+
+**The first launch silently did nothing.** The process was created, a PID was written, both log
+files were created at zero bytes, and the process was gone seconds later with no error anywhere.
+
+Cause: **Windows PowerShell 5.1's `Start-Process` joins an `-ArgumentList` *array* with spaces
+and does not re-quote the elements.** The launcher passed an array whose second element was
+`cd '<repo path containing a space>' && ./scripts/run_remaining.sh --with-secondary`. That
+reached bash as bare space-separated words, so bash ran the command `cd` and took everything
+after it as `$0 $1 ...`. It exited instantly, successfully, and silently. Running the identical
+command by hand worked, which is what made it confusing: the command was fine, the *argument
+passing* was not.
+
+Fix, in `scripts/launch_background.ps1`:
+
+- build the command line as **one pre-quoted string** rather than an array;
+- set the working directory with `-WorkingDirectory` instead of an embedded `cd`, so no path
+  containing a space has to survive the round trip;
+- drop the `-l` login shell, which was never needed;
+- and, so this can never fail silently again, the launcher now sleeps 3 s, checks
+  `$p.HasExited`, and prints the exit code plus the tail of both logs if the process is already
+  gone.
+
+This is exactly the failure mode TASK.md's "there is no `nohup` on native Windows" warning is
+about, and it would have been far more expensive to discover after walking away from a 13 h
+job. Verified fixed: the relaunch is running Phase 2's cross-validation.
+
+**Phase 2 progress at the time of writing**: fold 0 of 5, ResNet-18 on 40000 training examples,
+3.4 s/epoch (vs 4.25 s/epoch on the full 50000, as expected for 80% of the data). Projected CV
+time 5 x 100 x 3.4 s = ~28 min.
