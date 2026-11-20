@@ -115,7 +115,7 @@ def build() -> dict:
         "confusion_given_to_suggested_rows_given_cols_suggested": conf.tolist(),
         "classes": list(CLASSES),
     }
-    with open(ARTIFACTS / "flagged_summary.json", "w") as f:
+    with open(ARTIFACTS / "flagged_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
     make_grids(raw["train_x"], y, flagged, suggested)
@@ -173,7 +173,7 @@ def make_grids(
         plt.close(fig)
         print(f"wrote {path}")
 
-    with open(ARTIFACTS / "flagged_grid_contents.json", "w") as f:
+    with open(ARTIFACTS / "flagged_grid_contents.json", "w", encoding="utf-8") as f:
         json.dump(chosen_log, f, indent=2)
 
 

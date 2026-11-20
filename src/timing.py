@@ -122,7 +122,7 @@ def main() -> None:
         "environment": environment_record(),
     }
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
-    with open(ARTIFACTS / "timing.json", "w") as f:
+    with open(ARTIFACTS / "timing.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
 
     print("\n=== seconds/epoch (batch 512, bf16, channels_last, GPU-resident data) ===")

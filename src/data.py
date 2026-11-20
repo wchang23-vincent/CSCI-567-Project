@@ -78,7 +78,7 @@ MTURK_KEYS = ("given", "guessed", "neither", "both")
 
 def load_mturk() -> dict[str, np.ndarray]:
     """Parse mturk/cifar10_mturk.json into aligned arrays."""
-    with open(LABEL_ERRORS / "mturk" / "cifar10_mturk.json") as f:
+    with open(LABEL_ERRORS / "mturk" / "cifar10_mturk.json", encoding="utf-8") as f:
         records = json.load(f)
     idx = np.array([r["id"] for r in records], dtype=np.int64)
     given = np.array([r["given_original_label"] for r in records], dtype=np.int64)
@@ -288,7 +288,7 @@ def main() -> None:
         "cifar10h_argmax_agreement_with_original": agree,
         "torchvision_test_order_matches_label_errors": True,
     }
-    with open(ARTIFACTS / "test_label_errors_summary.json", "w") as f:
+    with open(ARTIFACTS / "test_label_errors_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print(json.dumps(summary, indent=2))
 

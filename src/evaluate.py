@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.data import ARTIFACTS, CLASSES, REPO, load_cifar10_numpy, load_cifar10h  # noqa: E402
+from src.data import ARTIFACTS, REPO, load_cifar10_numpy  # noqa: E402
 
 RUNS = REPO / "runs"
 FIGURES = REPO / "figures"
@@ -263,7 +263,7 @@ def phase1(models: list[str]) -> dict:
         "crossovers": cross,
         "n_excluded_no_single_corrected_label": int(len(sl["test_ambiguous_idx"])),
     }
-    with open(ARTIFACTS / "phase1_metrics.json", "w") as f:
+    with open(ARTIFACTS / "phase1_metrics.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print(f"wrote {ARTIFACTS / 'phase1_metrics.json'}")
     return out

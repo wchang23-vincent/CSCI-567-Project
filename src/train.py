@@ -41,7 +41,7 @@ CONDITIONS = ("orig", "relabel", "remove_flagged", "remove_random")
 # --------------------------------------------------------------------------------------- #
 def load_config(path: Path | None = None) -> dict:
     path = path or (REPO / "configs" / "default.yaml")
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
@@ -266,7 +266,7 @@ def fit_model(
             flush=True,
         )
         if csv_path is not None:
-            with open(csv_path, "w", newline="") as f:
+            with open(csv_path, "w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
                 w.writeheader()
                 w.writerows(rows)
@@ -396,11 +396,11 @@ def main() -> None:
         "metrics": metrics,
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    with open(out_dir / "config.json", "w") as f:
+    with open(out_dir / "config.json", "w", encoding="utf-8") as f:
         json.dump(record, f, indent=2)
 
     if not args.timing_only:
-        done.write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+        done.write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
     print(json.dumps(metrics, indent=2))
 
 

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import viz  # noqa: E402
 from src.data import ARTIFACTS, CLASSES, REPO, load_cifar10h  # noqa: E402
-from src.evaluate import FIGURES, RUNS, load_slices, run_metrics, softmax  # noqa: E402
+from src.evaluate import FIGURES, RUNS, load_slices, softmax  # noqa: E402
 from src.train import load_config  # noqa: E402
 
 CONDS = ("orig", "relabel", "remove_flagged", "remove_random")
@@ -517,7 +517,7 @@ def main() -> None:
         "ambiguity_table": amb_tbl,
         "slice_b_correlation_with_human_mass": corr,
     }
-    with open(ARTIFACTS / "phase4_results.json", "w") as f:
+    with open(ARTIFACTS / "phase4_results.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
 
     write_results_md(payload, stats_tbl, sizes, runs, seeds, amb, amb_tbl, corr, contrasts)
@@ -629,8 +629,8 @@ def write_results_md(
     A("")
     A("| bin | definition (entropy, nats) | n |")
     A("|---|---|---:|")
-    for lab, c in zip(amb["labels"], amb["counts"]):
-        A(f"| {amb['labels'].index(lab)} | {lab} | {c} |")
+    for i, (lab, c) in enumerate(zip(amb["labels"], amb["counts"])):
+        A(f"| {i} | {lab} | {c} |")
     A("")
     A("### Accuracy and cross-entropy against the human soft labels, per bin")
     A("")

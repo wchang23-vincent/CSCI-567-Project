@@ -177,3 +177,79 @@ Used `data/cifar10h-probs.npy` and `data/cifar10h-counts.npy`.
 - **Agreement rate: `argmax(cifar10h-probs)` equals the original CIFAR-10 test label for
   99.21% of the 10000 images (9921/10000).** This is the "vast majority" check TASK.md asks
   for, and it independently corroborates the row alignment.
+
+
+---
+
+## 2026-11-20 02:30 — Phase 0 item 6, part 1: pipeline implemented and unit-checked
+
+Wrote the full pipeline (see `README.md` for the module map). The timing run itself is blocked
+on the CIFAR-10 download, so I verified every component that can be checked without the
+dataset.
+
+**Models.** All four build and run a bf16 `channels_last` forward pass on the 3090:
+
+| model | params |
+|---|---|
+| VGG-11 (BN) | 9.23 M |
+| VGG-19 (BN) | 20.04 M |
+| ResNet-18 | 11.17 M |
+| ResNet-50 | 23.52 M |
+
+**GPU input pipeline** (`src/data.py:GpuCifar`), checked on synthetic uint8 arrays:
+
+- Training images are pre-padded once to 40x40 (zero padding is deterministic), so each batch
+  costs a single gather. Per-sample crop offsets and horizontal flips are folded into the
+  row/column index arithmetic, with the flip done by reversing the column indices.
+- Data is kept NHWC, so the closing `permute(0, 3, 1, 2)` produces an NCHW tensor whose strides
+  already *are* `torch.channels_last` — no copy needed. Verified:
+  `xb.is_contiguous(memory_format=torch.channels_last)` is True for both the train and the
+  eval path.
+- Centre crop of the padded tensor equals the original image (so padding/indexing is aligned).
+- Two draws from the same generator differ (augmentation is actually random), and
+  un-normalizing lands back in 0.0–255.0.
+- **Throughput 1.32 M images/s**, i.e. ~38 ms of augmentation per 50 k epoch. The CPU cannot be
+  the bottleneck, which was the point of putting the pipeline on the GPU.
+
+**LR schedule** (`lr_at`): at E=60, batch 512 -> 98 steps/epoch, 5880 total steps, warmup 294
+steps (5.0%, = 3.0 epochs). Reaches exactly peak 0.2 at the end of warmup, is monotone
+decreasing afterwards, and ends at 1.6e-8. Checked explicitly.
+
+**Joint bootstrap** (`src/analyze.py:bootstrap_cells`): the bootstrap mean matches the point
+estimate to within 3e-4 on synthetic data, and 10 000 resamples over a 10 000-example slice for
+two cells take 1.2 s. Implementation note: the example resample is expressed as multinomial
+counts, so the inner reduction over examples is a matmul; one example resample and one seed
+resample are drawn per replicate and shared across every model x condition cell, which is what
+makes the CI of a difference or interaction correct rather than the CI of two independent
+quantities glued together.
+
+**Environment record**: `config.json` captures GPU name, driver 610.88, CUDA 12.8, cuDNN
+9.19.0, torch/torchvision/numpy versions, platform, hostname and the git commit.
+
+### Bug found and fixed: cp950 default encoding
+
+This machine's locale is **cp950** (Traditional Chinese), so Python's default text encoding is
+not UTF-8. `load_config()` crashed with
+`UnicodeDecodeError: 'cp950' codec can't decode byte 0xe2 in position 18` on the em-dash in
+`configs/default.yaml`.
+
+Fix: every text `open()` in `src/` now passes `encoding="utf-8"` explicitly, and the three
+phase scripts export `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1` so that redirected logs
+cannot die on a non-ASCII character either. This mattered to catch now rather than six hours
+into Phase 3 with output going to a log file.
+
+### Figure styling
+
+Figure colors come from a colorblind-safety-validated categorical palette, taken in fixed slot
+order. Validated with the palette checker rather than eyeballed:
+
+```
+2 series (bars):  #2a78d6,#eb6834                  -> all checks PASS
+4 series (lines): #2a78d6,#eb6834,#1baf7a,#eda100  -> all PASS, contrast WARN on slots 3-4
+```
+
+The contrast warning on the aqua/yellow slots obliges "relief": the line figure carries direct
+end-of-line labels, every series also carries a distinct marker shape so identity is never
+color-alone, and `RESULTS.md` carries the full table of every plotted number. The
+accuracy-by-ambiguity figure is drawn as small multiples (one panel per condition, two series
+per panel) rather than eight series in one axes.

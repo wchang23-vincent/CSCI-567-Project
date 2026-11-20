@@ -9,6 +9,10 @@ cd "$(dirname "$0")/.."
 
 PY=.venv/Scripts/python.exe
 [ -x "$PY" ] || PY=.venv/bin/python
+# The system locale here is cp950; force UTF-8 I/O so redirected output never dies
+# on a non-ASCII character.
+export PYTHONIOENCODING=utf-8
+export PYTHONUTF8=1
 
 if [ -f artifacts/train_pred_probs.npy ]; then
   echo "artifacts/train_pred_probs.npy exists; skipping the CV (delete it to force a rerun)"

@@ -102,7 +102,7 @@ def main() -> None:
         "wall_seconds": round(time.time() - t0, 1),
         "pred_probs_path": str(out.relative_to(ARTIFACTS.parent)),
     }
-    with open(ARTIFACTS / "train_pred_probs_summary.json", "w") as f:
+    with open(ARTIFACTS / "train_pred_probs_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print(json.dumps(summary, indent=2))
 
