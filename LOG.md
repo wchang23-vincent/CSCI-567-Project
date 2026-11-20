@@ -556,3 +556,124 @@ job. Verified fixed: the relaunch is running Phase 2's cross-validation.
 **Phase 2 progress at the time of writing**: fold 0 of 5, ResNet-18 on 40000 training examples,
 3.4 s/epoch (vs 4.25 s/epoch on the full 50000, as expected for 80% of the data). Projected CV
 time 5 x 100 x 3.4 s = ~28 min.
+
+
+---
+
+## 2026-11-20 05:31 — Phase 2 complete: confident learning on the training set
+
+### 1. 5-fold stratified CV, ResNet-18, same recipe, same E=100, seed 0
+
+Perfect stratification: every fold trains on 40000 and holds out 10000, with exactly 1000 per
+class held out, and every training example is held out exactly once (checked before running).
+Wall time 1749.5 s (29 min), 3.43 s/epoch on 40k (vs 4.25 s/epoch on 50k, as expected).
+
+| fold | held-out acc | final train acc (augmented) |
+|---|---:|---:|
+| 0 | 0.9454 | 0.99995 |
+| 1 | 0.9434 | 0.99995 |
+| 2 | 0.9384 | 0.99995 |
+| 3 | 0.9417 | 0.99995 |
+| 4 | 0.9397 | 0.99980 |
+
+**Mean held-out accuracy 0.94172**; overall out-of-sample accuracy over all 50000 is the same
+0.94172 by construction. For reference, Phase 1's ResNet-18 trained on the full 50000 reached
+0.9486 on the CIFAR-10 *test* set, so the CV models are about 0.7 pp weaker, which is the
+expected cost of training on 80% of the data.
+
+Out-of-sample probabilities → `artifacts/train_pred_probs.npy` (50000x10, float32, rows sum
+to 1 within 1e-4). Per-fold detail in `artifacts/train_pred_probs_summary.json`.
+
+### 2. `cleanlab.filter.find_label_issues(labels, pred_probs)` with defaults
+
+cleanlab 2.9.0, no arguments beyond the two required ones, as TASK.md specifies.
+
+**1322 of the 50000 training examples flagged (2.64%).** Indices →
+`artifacts/flagged_idx.npy`; suggested label = argmax of the out-of-sample probabilities →
+`artifacts/suggested_labels.npy`.
+
+**0 of the 1322 have a suggestion equal to their given label**, so C2 relabels all 1322 and
+none of the relabelings is a no-op.
+
+Worth recording for context, not as a judgement: 2.64% is lower than the ~5% rate Northcutt et
+al. report for the CIFAR-10 *train* set. The two numbers come from different predictors — our
+CV model is a 94.2%-out-of-sample ResNet-18, whereas the paper's CIFAR-10 probabilities come
+from their own cross-validated models — and confident learning flags fewer examples as the
+predictor gets better calibrated on the clean majority. The downstream design does not depend
+on matching their count; C3 and C4 are matched to *our* 1322 either way.
+
+### 3. The four conditions → `artifacts/conditions/`
+
+| condition | n | labels |
+|---|---:|---|
+| C1 `orig` | 50000 | original |
+| C2 `relabel` | 50000 | original, with all 1322 flagged set to cleanlab's suggestion |
+| C3 `remove_flagged` | 48678 | original, the 1322 flagged removed |
+| C4 `remove_random` | 48678 | original, 1322 **non-flagged** removed at random (RNG seed 12345) |
+
+C3 and C4 are the same size (48678 = 50000 − 1322), C4's dropped set is disjoint from the
+flagged set, and C1's labels are identical to torchvision's. All asserted in
+`build_conditions.py` and re-checked independently by the Phase 2 → Phase 3 sanity gate, which
+**passed**.
+
+### 4. Where the flagged examples are
+
+Per class, by **given** label:
+
+| class | flagged | of | rate |
+|---|---:|---:|---:|
+| cat | 301 | 5000 | 6.02% |
+| dog | 282 | 5000 | 5.64% |
+| bird | 188 | 5000 | 3.76% |
+| deer | 131 | 5000 | 2.62% |
+| horse | 99 | 5000 | 1.98% |
+| airplane | 84 | 5000 | 1.68% |
+| frog | 78 | 5000 | 1.56% |
+| automobile | 57 | 5000 | 1.14% |
+| truck | 53 | 5000 | 1.06% |
+| ship | 49 | 5000 | 0.98% |
+
+Class-confusion matrix of the flagged examples, **rows = given label, columns = cleanlab's
+suggestion** (also saved as `artifacts/flagged_confusion_given_to_suggested.npy`):
+
+```
+given\sugg  airpl autom  bird   cat  deer   dog  frog horse  ship truck
+  airplane      0     2    27    14     3     6     3     4    18     7
+automobile      4     0     1     7     0     1     0     0     4    40
+      bird     50     0     0    44    28    29    25    11     1     0
+       cat     10     0    31     0    30   189    25    11     0     5
+      deer      6     0    30    40     0    27    11    16     1     0
+       dog      4     0    20   195    28     0     6    28     1     0
+      frog      6     0    26    25     8    12     0     1     0     0
+     horse      7     0    13    29    25    23     0     0     0     2
+      ship     31     3     7     1     0     1     1     0     0     5
+     truck     14    26     3     3     0     0     2     0     5     0
+```
+
+The matrix is diagonal-free by construction (a suggestion equal to the given label would be a
+no-op, and there are none). The largest single cells are dog→cat (195) and cat→dog (189);
+bird→airplane (50), ship→airplane (31) and automobile→truck (40) are the next largest. The
+flagged set is concentrated in the animal classes: cat, dog and bird alone account for 771 of
+the 1322 (58%).
+
+No interpretation of this structure is offered here.
+
+### 5. Image grids for hand inspection
+
+`artifacts/flagged_grid_01.png` … `_04.png` — 100 randomly chosen flagged training examples
+(fixed seed 7), 25 per sheet, each captioned with its training index, its given label and
+cleanlab's suggestion. The accompanying `artifacts/flagged_grid_contents.json` lists the same
+100 as text.
+
+**These are for the humans to judge. I have deliberately not classified any of them.**
+
+The first rendering had the three-line captions crowding the image above, so the per-row height
+and `hspace` were increased and the four PNGs regenerated from the already-saved
+`flagged_idx.npy` / `suggested_labels.npy` — `make_grids` was called directly rather than
+rerunning `build()`, so the condition files Phase 3 was already consuming were not touched. The
+sample is identical; only the layout changed.
+
+### Phase 3 started 05:30:58
+
+The sanity gate reported `n_flagged = 1322 (2.64%)` and **GATE PASS**, so the chained runner
+moved straight on to Phase 3 with the primary VGG pair first.

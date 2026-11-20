@@ -1,0 +1,52 @@
+{
+  "model": "resnet18",
+  "n_folds": 5,
+  "cv_seed": 0,
+  "epochs": 100,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 40000,
+      "n_heldout": 10000,
+      "heldout_acc": 0.9454,
+      "final_train_acc_augmented": 0.99995,
+      "mean_epoch_seconds": 3.646
+    },
+    {
+      "fold": 1,
+      "n_train": 40000,
+      "n_heldout": 10000,
+      "heldout_acc": 0.9434,
+      "final_train_acc_augmented": 0.9999,
+      "mean_epoch_seconds": 3.43
+    },
+    {
+      "fold": 2,
+      "n_train": 40000,
+      "n_heldout": 10000,
+      "heldout_acc": 0.9384,
+      "final_train_acc_augmented": 0.99995,
+      "mean_epoch_seconds": 3.428
+    },
+    {
+      "fold": 3,
+      "n_train": 40000,
+      "n_heldout": 10000,
+      "heldout_acc": 0.9417,
+      "final_train_acc_augmented": 0.99995,
+      "mean_epoch_seconds": 3.428
+    },
+    {
+      "fold": 4,
+      "n_train": 40000,
+      "n_heldout": 10000,
+      "heldout_acc": 0.9397,
+      "final_train_acc_augmented": 0.9998,
+      "mean_epoch_seconds": 3.462
+    }
+  ],
+  "mean_heldout_acc": 0.9417199999999999,
+  "overall_oos_acc": 0.94172,
+  "wall_seconds": 1749.5,
+  "pred_probs_path": "artifacts\\train_pred_probs.npy"
+}

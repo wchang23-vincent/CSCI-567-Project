@@ -141,9 +141,12 @@ def make_grids(
     chosen_log = []
     for g0 in range(0, k, per):
         sel = pick[g0 : g0 + per]
+        # Generous vertical room per row: each caption is three lines and must not crowd the
+        # image above it -- these sheets exist to be read by hand.
         fig, axes = plt.subplots(
-            GRID_SIDE, GRID_SIDE, figsize=(2.1 * GRID_SIDE, 2.45 * GRID_SIDE)
+            GRID_SIDE, GRID_SIDE, figsize=(2.1 * GRID_SIDE, 2.95 * GRID_SIDE)
         )
+        fig.subplots_adjust(hspace=0.55)
         for ax in axes.ravel():
             ax.axis("off")
         for ax, j in zip(axes.ravel(), sel):
@@ -167,7 +170,7 @@ def make_grids(
             f"(random sample, seed {GRID_SEED}) - sheet {num}",
             fontsize=11,
         )
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, 0, 1, 0.97))
         path = ARTIFACTS / f"flagged_grid_{num:02d}.png"
         fig.savefig(path, dpi=130)
         plt.close(fig)
