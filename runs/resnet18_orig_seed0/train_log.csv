@@ -1,0 +1,3 @@
+epoch,lr_end_of_epoch,train_loss,train_acc,epoch_seconds
+0,0.04,1.65106359375,0.39052,26.188
+1,0.08,1.092514140625,0.61268,4.228

@@ -293,15 +293,16 @@ def fig_main_wronglabel(stats_tbl: dict, pair: tuple[str, str], n_b: int, path: 
     small, large = pair
     x = np.arange(len(CONDS))
     w = 0.36
-    fig, ax = plt.subplots(figsize=(7.8, 4.6))
+    fig, ax = plt.subplots(figsize=(8.6, 5.2))
     ax.grid(axis="y")
     ax.set_axisbelow(True)
 
+    top = 0.0
     for i, m in enumerate((small, large)):
         mu = np.array([stats_tbl[(m, c)]["b_wrong_rate"]["mean"] for c in CONDS]) * 100
         lo = np.array([stats_tbl[(m, c)]["b_wrong_rate"]["ci"][0] for c in CONDS]) * 100
         hi = np.array([stats_tbl[(m, c)]["b_wrong_rate"]["ci"][1] for c in CONDS]) * 100
-        off = (i - 0.5) * (w + 0.02)   # 2px-equivalent surface gap between adjacent bars
+        off = (i - 0.5) * (w + 0.02)   # small surface gap between adjacent bars
         ax.bar(
             x + off, mu, width=w, color=viz.color_for(i),
             label=f"{m} ({'small' if i == 0 else 'large'})",
@@ -310,26 +311,25 @@ def fig_main_wronglabel(stats_tbl: dict, pair: tuple[str, str], n_b: int, path: 
             x + off, mu, yerr=[mu - lo, hi - mu], fmt="none",
             ecolor=viz.TEXT_SECONDARY, elinewidth=1.1, capsize=3,
         )
-        for xi, v in zip(x + off, mu):
-            ax.annotate(
-                f"{v:.1f}", (xi, v), textcoords="offset points", xytext=(0, 3),
-                ha="center", fontsize=8, color=viz.TEXT_SECONDARY,
-            )
+        top = max(top, hi.max())
 
-    ax.set_xticks(x, [COND_LABEL[c] for c in CONDS])
+    # headroom so the legend never sits on an error bar; exact values live in RESULTS.md
+    # rather than as a number on every bar
+    ax.set_ylim(0, top * 1.28)
+    ax.set_xticks(x, [COND_LABEL[c].replace(" ", "\n", 1) for c in CONDS])
     ax.set_xlabel("training-set condition")
     ax.set_ylabel("predicts the original (wrong) label (%)")
     ax.set_title(
-        "Rate of predicting the original wrong label on slice (b), mislabeled test examples",
-        loc="left", pad=20,
+        "Original-wrong-label rate on slice (b), the mislabeled test examples",
+        loc="left", pad=22,
     )
     ax.text(
-        0.0, 1.015,
-        f"slice (b) n={n_b} test examples; bars are the mean over 5 seeds, "
-        f"error bars 95% bootstrap CI (seeds and examples resampled jointly)",
+        0.0, 1.012,
+        f"slice (b) n={n_b}  ·  mean over 5 seeds  ·  "
+        f"95% bootstrap CI, seeds and examples resampled jointly",
         transform=ax.transAxes, fontsize=8.5, color=viz.TEXT_SECONDARY, va="bottom",
     )
-    ax.legend(loc="upper right")
+    ax.legend(loc="upper right", ncols=2)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
@@ -363,22 +363,22 @@ def fig_acc_by_ambiguity(amb_tbl: dict, pair: tuple[str, str], amb: dict, path: 
             )
         ax.set_xticks(xs, short, fontsize=8.5)
         ax.set_title(COND_LABEL[cond], fontsize=10)
-        ax.set_xlabel("human-ambiguity bin")
     axes[0].set_ylabel("accuracy vs original labels (%)")
     axes[0].legend(loc="lower left", fontsize=9)
 
-    ns = ", ".join(f"{s}: n={c}" for s, c in zip(short, amb["counts"]))
+    ns = ", ".join(f"{s} n={c}" for s, c in zip(short, amb["counts"]))
+    fig.supxlabel("CIFAR-10H human-ambiguity bin", fontsize=10, y=0.02)
     fig.suptitle(
         "Accuracy by CIFAR-10H human-ambiguity bin, per training condition",
-        x=0.005, ha="left", fontsize=11,
+        x=0.006, y=0.975, ha="left", fontsize=11,
     )
     fig.text(
-        0.005, 0.925,
-        f"bins: entropy 0 then quartiles of the non-unanimous images ({ns}); "
-        f"error bars = std over 5 seeds",
-        fontsize=8.5, color=viz.TEXT_SECONDARY, ha="left",
+        0.006, 0.916,
+        f"bin 0 = unanimous humans, Q1-Q4 = quartiles of the non-unanimous images "
+        f"({ns})  ·  error bars = std over 5 seeds",
+        fontsize=8.5, color=viz.TEXT_SECONDARY, ha="left", va="bottom",
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.90))
+    fig.tight_layout(rect=(0, 0.035, 1, 0.905))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)

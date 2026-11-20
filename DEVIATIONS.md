@@ -89,6 +89,38 @@ separate jobs and putting them in the listed files would have made those files w
 The Phase 1 prevalence analysis lives in `src/evaluate.py` (via `--phase1`) rather than its own
 file, to keep to the listed layout.
 
+### 8. Phase 1 runs are kept separate from Phase 3 runs (reversing an earlier decision)
+
+`LOG.md` 04:10 recorded the intention to let Phase 1's `<model>_orig_seed0` runs double as
+Phase 3's C1 seed-0 cells, since the configuration is identical and `run_main.sh` skips any
+directory with `done.flag`. **That was wrong and has been reversed.**
+
+Reason: Phase 1 necessarily runs *before* Phase 2 exists, so `artifacts/flagged_idx.npy` is not
+yet on disk and those runs cannot record the per-run metric TASK.md asks every Phase 3 run to
+save -- accuracy on the flagged *training* examples against (i) the original label and
+(ii) cleanlab's suggestion. Reusing them would leave that metric with 4 seeds for C1 and 5 for
+every other condition, an asymmetry in a reported number.
+
+So Phase 1's runs live in `runs/phase1_<model>_orig_seed0` and Phase 3 trains all 40 of its own
+cells. The cost is ~7 minutes of extra GPU time for the VGG pair (~38 min if the secondary
+ResNet pair also runs), against a 36 h cap that the whole project uses 13.3 h of. Nothing is
+deleted: the Phase 1 directories are renamed, not removed.
+
+Phase 1's directories are also invisible to the Phase 4 collector, which parses
+`runs/<model>_<cond>_seed<k>` and so reads `phase1_vgg11` as model `phase1` and discards it.
+
+### 9. Each Phase 3 run saves its training-set predictions
+
+TASK.md asks each run to save train accuracy on its own labels plus accuracy on the flagged
+training examples against both candidate labels. Rather than computing only those three
+scalars, each run saves `train_preds.npy` -- its argmax prediction on all 50000 un-augmented
+training images (50 KB, int8). The scalars are then derived from it.
+
+Same rationale TASK.md gives for saving test logits: every train-side metric can be recomputed
+later without retraining, including ones not anticipated now (for example accuracy on the
+examples that C3/C4 removed, which a run never trained on). It also replaces two or three
+separate forward passes with one.
+
 ---
 
 ## Deviations after Phase 3 started

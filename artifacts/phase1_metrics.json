@@ -1,0 +1,195 @@
+{
+  "per_model_metrics": {
+    "vgg11": {
+      "acc_original_labels": 0.9207,
+      "n_acc_original_labels": 10000,
+      "acc_corrected_labels": 0.9229613303947105,
+      "n_acc_corrected_labels": 9982,
+      "acc_slice_a_correct": 0.9240900864669214,
+      "n_slice_a": 9946,
+      "b_rate_original_wrong_label": 0.2962962962962963,
+      "b_mean_prob_original_wrong_label": 0.26977382424128454,
+      "n_slice_b": 54,
+      "b36_rate_original_wrong_label": 0.3055555555555556,
+      "b36_rate_corrected_label": 0.6111111111111112,
+      "b36_rate_other": 0.08333333333333333,
+      "b36_mean_prob_original_wrong_label": 0.27872888113551414,
+      "b36_mean_prob_corrected_label": 0.5944512635938678,
+      "n_slice_b_with_corrected": 36
+    }
+  },
+  "prevalence_curve": {
+    "natural_prevalence": 0.0036064916850330597,
+    "n_draws": 100,
+    "draw_seed": 20261120,
+    "n_mislabeled_used": 36,
+    "n_ambiguous_dropped": 18,
+    "models": [
+      "vgg11"
+    ],
+    "rows": [
+      {
+        "target_prevalence": 0.0036064916850330597,
+        "n_correct_kept": 9946,
+        "n_mislabeled": 36,
+        "n_total": 9982,
+        "actual_prevalence": 0.0036064916850330597,
+        "vgg11_mean_acc": 0.9229613303947104,
+        "vgg11_std_acc": 1.1102230246251565e-16,
+        "vgg11_sem_acc": 1.1102230246251566e-17
+      },
+      {
+        "target_prevalence": 0.01,
+        "n_correct_kept": 3564,
+        "n_mislabeled": 36,
+        "n_total": 3600,
+        "actual_prevalence": 0.01,
+        "vgg11_mean_acc": 0.9208666666666665,
+        "vgg11_std_acc": 0.0034987387498220256,
+        "vgg11_sem_acc": 0.0003498738749822026
+      },
+      {
+        "target_prevalence": 0.02,
+        "n_correct_kept": 1764,
+        "n_mislabeled": 36,
+        "n_total": 1800,
+        "actual_prevalence": 0.02,
+        "vgg11_mean_acc": 0.9179944444444444,
+        "vgg11_std_acc": 0.006031243243455561,
+        "vgg11_sem_acc": 0.0006031243243455561
+      },
+      {
+        "target_prevalence": 0.03,
+        "n_correct_kept": 1164,
+        "n_mislabeled": 36,
+        "n_total": 1200,
+        "actual_prevalence": 0.03,
+        "vgg11_mean_acc": 0.9156833333333333,
+        "vgg11_std_acc": 0.006527059062089137,
+        "vgg11_sem_acc": 0.0006527059062089136
+      },
+      {
+        "target_prevalence": 0.04,
+        "n_correct_kept": 864,
+        "n_mislabeled": 36,
+        "n_total": 900,
+        "actual_prevalence": 0.04,
+        "vgg11_mean_acc": 0.9120999999999999,
+        "vgg11_std_acc": 0.008372345719062623,
+        "vgg11_sem_acc": 0.0008372345719062623
+      },
+      {
+        "target_prevalence": 0.05,
+        "n_correct_kept": 684,
+        "n_mislabeled": 36,
+        "n_total": 720,
+        "actual_prevalence": 0.05,
+        "vgg11_mean_acc": 0.909138888888889,
+        "vgg11_std_acc": 0.008928254844475549,
+        "vgg11_sem_acc": 0.0008928254844475549
+      },
+      {
+        "target_prevalence": 0.06,
+        "n_correct_kept": 564,
+        "n_mislabeled": 36,
+        "n_total": 600,
+        "actual_prevalence": 0.06,
+        "vgg11_mean_acc": 0.9065333333333334,
+        "vgg11_std_acc": 0.010101375043912475,
+        "vgg11_sem_acc": 0.0010101375043912474
+      },
+      {
+        "target_prevalence": 0.07,
+        "n_correct_kept": 478,
+        "n_mislabeled": 36,
+        "n_total": 514,
+        "actual_prevalence": 0.07003891050583658,
+        "vgg11_mean_acc": 0.9005447470817124,
+        "vgg11_std_acc": 0.012144441997174326,
+        "vgg11_sem_acc": 0.0012144441997174325
+      },
+      {
+        "target_prevalence": 0.08,
+        "n_correct_kept": 414,
+        "n_mislabeled": 36,
+        "n_total": 450,
+        "actual_prevalence": 0.08,
+        "vgg11_mean_acc": 0.9001333333333333,
+        "vgg11_std_acc": 0.012011599332250418,
+        "vgg11_sem_acc": 0.0012011599332250418
+      },
+      {
+        "target_prevalence": 0.09,
+        "n_correct_kept": 364,
+        "n_mislabeled": 36,
+        "n_total": 400,
+        "actual_prevalence": 0.09,
+        "vgg11_mean_acc": 0.8952500000000001,
+        "vgg11_std_acc": 0.009672771061076552,
+        "vgg11_sem_acc": 0.0009672771061076552
+      },
+      {
+        "target_prevalence": 0.1,
+        "n_correct_kept": 324,
+        "n_mislabeled": 36,
+        "n_total": 360,
+        "actual_prevalence": 0.1,
+        "vgg11_mean_acc": 0.8912500000000003,
+        "vgg11_std_acc": 0.011702161613127432,
+        "vgg11_sem_acc": 0.001170216161312743
+      },
+      {
+        "target_prevalence": 0.11,
+        "n_correct_kept": 291,
+        "n_mislabeled": 36,
+        "n_total": 327,
+        "actual_prevalence": 0.11009174311926606,
+        "vgg11_mean_acc": 0.8903975535168197,
+        "vgg11_std_acc": 0.013633245663196894,
+        "vgg11_sem_acc": 0.0013633245663196895
+      },
+      {
+        "target_prevalence": 0.12,
+        "n_correct_kept": 264,
+        "n_mislabeled": 36,
+        "n_total": 300,
+        "actual_prevalence": 0.12,
+        "vgg11_mean_acc": 0.8876,
+        "vgg11_std_acc": 0.013350655414622907,
+        "vgg11_sem_acc": 0.0013350655414622907
+      },
+      {
+        "target_prevalence": 0.13,
+        "n_correct_kept": 241,
+        "n_mislabeled": 36,
+        "n_total": 277,
+        "actual_prevalence": 0.1299638989169675,
+        "vgg11_mean_acc": 0.8840072202166066,
+        "vgg11_std_acc": 0.015766339490634343,
+        "vgg11_sem_acc": 0.0015766339490634342
+      },
+      {
+        "target_prevalence": 0.14,
+        "n_correct_kept": 221,
+        "n_mislabeled": 36,
+        "n_total": 257,
+        "actual_prevalence": 0.14007782101167315,
+        "vgg11_mean_acc": 0.8815953307392997,
+        "vgg11_std_acc": 0.015390617623797646,
+        "vgg11_sem_acc": 0.0015390617623797646
+      },
+      {
+        "target_prevalence": 0.15,
+        "n_correct_kept": 204,
+        "n_mislabeled": 36,
+        "n_total": 240,
+        "actual_prevalence": 0.15,
+        "vgg11_mean_acc": 0.8759583333333335,
+        "vgg11_std_acc": 0.01275918786600464,
+        "vgg11_sem_acc": 0.001275918786600464
+      }
+    ]
+  },
+  "crossovers": {},
+  "n_excluded_no_single_corrected_label": 18
+}

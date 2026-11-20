@@ -220,8 +220,8 @@ def plot_prevalence(curve: dict, path: Path) -> None:
     )
     ax.text(
         0.0, 1.015,
-        f"all {curve['n_mislabeled_used']} corrected-label examples retained at every point; "
-        f"mean of {curve['n_draws']} removal draws; error bars 95% CI of the mean",
+        f"all {curve['n_mislabeled_used']} corrected-label examples kept at every point; "
+        f"{curve['n_draws']} removal draws; bars = 95% CI of the mean",
         transform=ax.transAxes, fontsize=8.5, color=viz.TEXT_SECONDARY, va="bottom",
     )
     ax.margins(x=0.09)

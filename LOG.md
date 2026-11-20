@@ -360,3 +360,80 @@ of retraining. Nothing is reused across *different* configurations.
 
 Launched at 04:16:57 via `scripts/run_phase1.sh` (added), detached, logging to
 `runs/phase1.log`.
+
+
+---
+
+## 2026-11-20 04:35 — correction: Phase 1 runs will NOT be reused as Phase 3's C1 seed-0 cells
+
+The 04:10 entry above said Phase 1's `<model>_orig_seed0` runs would double as Phase 3's C1
+seed-0 cells. **That is reversed.** Phase 1 runs before Phase 2, so `artifacts/flagged_idx.npy`
+does not exist yet and those runs cannot record the flagged-training-example accuracies that
+TASK.md asks every Phase 3 run to save. Reusing them would leave that metric with 4 seeds for
+C1 and 5 for the other conditions.
+
+Phase 1's runs are therefore renamed to `runs/phase1_<model>_orig_seed0` once training
+finishes, and Phase 3 trains all 40 of its own cells. Nothing is deleted. Extra cost ~7 min for
+the VGG pair. Recorded in `DEVIATIONS.md` item 8.
+
+Also decided before Phase 3 starts (`DEVIATIONS.md` item 9): each Phase 3 run will save
+`train_preds.npy`, its argmax over all 50000 un-augmented training images, so any train-side
+metric can be recomputed without retraining -- the same reasoning TASK.md gives for saving test
+logits.
+
+### Phase 1 result so far
+
+VGG-11, C1 `orig`, seed 0, E=100: **test accuracy on original labels 92.07%**, train accuracy
+on its own (original) labels 99.99%. The 92.07% clears TASK.md's >= 91% target for VGG-11, and
+is far above the >= 90% "something is wrong with the pipeline" threshold. 2 min 46 s wall.
+
+
+---
+
+## 2026-11-20 04:45 — pre-flight of Phases 2 and 4 against synthetic inputs
+
+Phase 1 occupies the GPU for ~40 min, and Phase 2's CV costs ~28 min before Phase 3 can start,
+so I used the wait to exercise the Phase 2 and Phase 4 code paths on synthetic inputs in
+throwaway temp directories. No real artifact was touched; the synthetic outputs were deleted
+afterwards. The point was to find bugs now rather than after 40 runs.
+
+**Phase 2 (`src/build_conditions.py`).** First attempt with deliberately over-confident
+synthetic probabilities produced `n_flagged = 0`, which exercised the condition-building code
+but silently skipped `make_grids` — worth knowing that the grid code only runs when something
+is actually flagged. Re-ran with realistic model-like outputs (softmax of `3*onehot + N(0,1)`,
+mean probability 0.555 on the given label, 2000 planted label flips):
+
+```
+n_flagged                                   2342  (4.68% of 50k)
+recall of the 2000 planted flips           0.861
+n_flagged_where_suggestion_equals_given        0
+condition sizes   orig 50000, relabel 50000, remove_flagged 47658, remove_random 47658
+grids written     flagged_grid_01..04.png (25 examples each, 100 total)
+confusion matrix  diagonal 0, total == n_flagged
+```
+
+Independently re-checked invariants (not just the asserts inside `build()`): C3 and C4 are the
+same size, C4 drops only non-flagged examples and exactly `n_flagged` of them, C3 contains no
+flagged index, C2 is the same size as C1 and differs from it only at flagged positions, and C2's
+labels at the flagged positions equal cleanlab's suggestion.
+
+**Phase 4 (`src/analyze.py`).** Built 40 synthetic runs (2 models x 4 conditions x 5 seeds) from
+the real VGG-11 logits plus noise, with a deliberately planted condition-dependent nudge toward
+the original label on slice (b) for the "large" model (+1.2 logit in C1, +0.2 in C2) so the
+interaction statistic had a known non-zero effect to recover. The analysis ran end to end and
+recovered `interaction_C1_vs_C2 = +7.04 pp, 95% CI [-1.11, +15.19]` — correct sign and
+magnitude for the planted effect, with the n=54 low-n flag applied. `RESULTS.md` generated at
+275 lines with a sample size beside every number; both figures rendered.
+
+**Figure layout fixes made as a result** (the validator checks color, not layout, so the figures
+had to be rendered and looked at):
+
+- `main_wronglabel_rate.png`: the subtitle overflowed the right edge, the C3/C4 tick labels
+  collided, the legend sat on top of an error bar, and the per-bar value labels overlapped the
+  error bars. Fixed by widening the figure, splitting tick labels across two lines, adding y
+  headroom for a two-column legend, shortening the subtitle, and **removing the number-on-every-
+  bar labels** — that is the documented anti-pattern, and `RESULTS.md` is the table view.
+- `acc_by_ambiguity.png`: the x-axis label was repeated on all four panels and the title and
+  subtitle crowded each other. Replaced with a single shared `supxlabel` and retuned spacing.
+
+**Phase 1 results so far**: VGG-11 92.07%, VGG-19 93.56% test accuracy on original labels.
