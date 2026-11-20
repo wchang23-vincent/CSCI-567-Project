@@ -8,7 +8,7 @@ __pycache__/
 
 # per-run outputs: logits and flagged predictions are large and regenerable
 runs/**/test_logits.npy
-runs/**/flagged_train_preds.npy
+runs/**/train_preds.npy
 runs/**/*.pt
 runs/**/*.pth
 runs/*.log

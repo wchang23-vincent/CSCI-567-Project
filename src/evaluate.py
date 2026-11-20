@@ -30,6 +30,9 @@ PREVALENCE_STEPS = [0.01 * i for i in range(1, 16)]
 N_DRAWS = 100
 PREVALENCE_DRAW_SEED = 20261120
 
+# Phase 1 runs are namespaced so Phase 3 trains its own cells (DEVIATIONS.md item 8).
+PHASE1_PREFIX = "phase1_"
+
 
 def softmax(logits: np.ndarray) -> np.ndarray:
     z = logits.astype(np.float64)
@@ -237,7 +240,9 @@ def phase1(models: list[str]) -> dict:
     sl = load_slices()
     logits_by_model: dict[str, np.ndarray] = {}
     for m in models:
-        p = RUNS / f"{m}_orig_seed0" / "test_logits.npy"
+        # Phase 1 runs live under their own `phase1_` prefix so Phase 3 trains all 40 of its
+        # own cells; see DEVIATIONS.md item 8 for why they are not shared.
+        p = RUNS / f"{PHASE1_PREFIX}{m}_orig_seed0" / "test_logits.npy"
         if not p.exists():
             print(f"(skip {m}: {p} not found)")
             continue

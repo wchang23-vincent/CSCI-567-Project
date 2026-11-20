@@ -328,26 +328,32 @@ def train_run(
     # ---- final-epoch evaluation only; the test set never informs any decision ----
     logits = test_logits(model, gd, eval_bs)
     np.save(out_dir / "test_logits.npy", logits)
+    metrics["test_acc_original_labels"] = float((logits.argmax(1) == raw["test_y"]).mean())
 
-    test_pred = logits.argmax(1)
-    metrics["test_acc_original_labels"] = float((test_pred == raw["test_y"]).mean())
+    # One un-augmented pass over the WHOLE training set. Saving these predictions means every
+    # train-side metric can be recomputed later without retraining -- the same reason TASK.md
+    # gives for saving test logits, including metrics not anticipated now, such as accuracy on
+    # the examples C3/C4 removed and this run therefore never saw. See DEVIATIONS.md item 9.
+    all_train = np.arange(gd.n_train, dtype=np.int64)
+    train_pred = train_subset_predictions(model, gd, all_train, eval_bs)
+    np.save(out_dir / "train_preds.npy", train_pred.astype(np.int8))
 
-    # train accuracy against this run's own training labels, un-augmented
-    tp = train_subset_predictions(model, gd, tr_idx, eval_bs)
-    metrics["train_acc_own_labels_clean"] = float((tp == tr_lab).mean())
+    # train accuracy against this run's own training labels
+    metrics["train_acc_own_labels_clean"] = float((train_pred[tr_idx] == tr_lab).mean())
 
     # accuracy on the flagged *training* examples, against both candidate labels
     fl_path = ARTIFACTS / "flagged_idx.npy"
     if fl_path.exists():
         fl = np.load(fl_path).astype(np.int64)
         sug = np.load(ARTIFACTS / "suggested_labels.npy").astype(np.int64)
-        fp = train_subset_predictions(model, gd, fl, eval_bs)
+        fp = train_pred[fl]
         metrics["n_flagged_train"] = int(len(fl))
         metrics["flagged_train_acc_vs_original"] = float(
             (fp == raw["train_y"][fl]).mean()
         )
         metrics["flagged_train_acc_vs_cleanlab_suggestion"] = float((fp == sug).mean())
-        np.save(out_dir / "flagged_train_preds.npy", fp.astype(np.int16))
+        # how many flagged examples this run actually trained on (0 by construction for C3)
+        metrics["n_flagged_in_training_set"] = int(np.isin(fl, tr_idx).sum())
 
     return metrics
 
