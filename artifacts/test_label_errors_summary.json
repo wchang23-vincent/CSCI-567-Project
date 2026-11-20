@@ -1,0 +1,17 @@
+{
+  "n_test": 10000,
+  "n_cleanlab_flagged_sent_to_mturk": 275,
+  "n_label_errors_slice_b": 54,
+  "n_correct_slice_a": 9946,
+  "n_with_single_corrected_label": 36,
+  "n_ambiguous_excluded_from_corrected": 18,
+  "ambiguous_breakdown": {
+    "neither": 9,
+    "both(multi-label)": 4,
+    "tie": 5
+  },
+  "n_flagged_but_not_confirmed_error": 221,
+  "error_rule": "at most 2 of 5 MTurk workers chose the given label",
+  "cifar10h_argmax_agreement_with_original": 0.9921,
+  "torchvision_test_order_matches_label_errors": true
+}

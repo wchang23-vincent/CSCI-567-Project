@@ -1,0 +1,161 @@
+{
+  "timing_epochs": 2,
+  "budget_hours": 36.0,
+  "batch_size": 512,
+  "per_model": {
+    "vgg11": {
+      "epoch_seconds": [
+        21.785,
+        1.52
+      ],
+      "sec_per_epoch_used_for_projection": 1.52,
+      "first_epoch_seconds": 21.785,
+      "n_params": 9228362,
+      "peak_gpu_mem_bytes": 963880960,
+      "peak_gpu_mem_GiB": 0.9,
+      "train_acc_after_2_epochs": 0.11022,
+      "wall_seconds": 23.4
+    },
+    "vgg19": {
+      "epoch_seconds": [
+        4.502,
+        2.826
+      ],
+      "sec_per_epoch_used_for_projection": 2.826,
+      "first_epoch_seconds": 4.502,
+      "n_params": 20035018,
+      "peak_gpu_mem_bytes": 1470799872,
+      "peak_gpu_mem_GiB": 1.37,
+      "train_acc_after_2_epochs": 0.10418,
+      "wall_seconds": 7.4
+    },
+    "resnet18": {
+      "epoch_seconds": [
+        10.963,
+        4.248
+      ],
+      "sec_per_epoch_used_for_projection": 4.248,
+      "first_epoch_seconds": 10.963,
+      "n_params": 11173962,
+      "peak_gpu_mem_bytes": 1673928704,
+      "peak_gpu_mem_GiB": 1.56,
+      "train_acc_after_2_epochs": 0.18372,
+      "wall_seconds": 15.3
+    },
+    "resnet50": {
+      "epoch_seconds": [
+        29.292,
+        14.333
+      ],
+      "sec_per_epoch_used_for_projection": 14.333,
+      "first_epoch_seconds": 29.292,
+      "n_params": 23520842,
+      "peak_gpu_mem_bytes": 7205260288,
+      "peak_gpu_mem_GiB": 6.71,
+      "train_acc_after_2_epochs": 0.21002,
+      "wall_seconds": 43.7
+    }
+  },
+  "sec_per_epoch": {
+    "vgg11": 1.52,
+    "vgg19": 2.826,
+    "resnet18": 4.248,
+    "resnet50": 14.333
+  },
+  "projections": [
+    {
+      "E": 40,
+      "phase2_cv_hours": 0.19,
+      "phase1_vgg_pair_hours": 0.05,
+      "phase1_resnet_pair_hours": 0.21,
+      "phase3_vgg_40_runs_hours": 0.93,
+      "phase3_resnet_40_runs_hours": 3.96,
+      "TOTAL_primary_only_hours": 1.16,
+      "TOTAL_with_secondary_hours": 5.33,
+      "fits_budget_primary_only": true,
+      "fits_budget_with_secondary": true
+    },
+    {
+      "E": 50,
+      "phase2_cv_hours": 0.24,
+      "phase1_vgg_pair_hours": 0.06,
+      "phase1_resnet_pair_hours": 0.26,
+      "phase3_vgg_40_runs_hours": 1.16,
+      "phase3_resnet_40_runs_hours": 4.95,
+      "TOTAL_primary_only_hours": 1.46,
+      "TOTAL_with_secondary_hours": 6.67,
+      "fits_budget_primary_only": true,
+      "fits_budget_with_secondary": true
+    },
+    {
+      "E": 60,
+      "phase2_cv_hours": 0.28,
+      "phase1_vgg_pair_hours": 0.07,
+      "phase1_resnet_pair_hours": 0.31,
+      "phase3_vgg_40_runs_hours": 1.39,
+      "phase3_resnet_40_runs_hours": 5.95,
+      "TOTAL_primary_only_hours": 1.75,
+      "TOTAL_with_secondary_hours": 8.0,
+      "fits_budget_primary_only": true,
+      "fits_budget_with_secondary": true
+    },
+    {
+      "E": 70,
+      "phase2_cv_hours": 0.33,
+      "phase1_vgg_pair_hours": 0.08,
+      "phase1_resnet_pair_hours": 0.36,
+      "phase3_vgg_40_runs_hours": 1.62,
+      "phase3_resnet_40_runs_hours": 6.94,
+      "TOTAL_primary_only_hours": 2.04,
+      "TOTAL_with_secondary_hours": 9.34,
+      "fits_budget_primary_only": true,
+      "fits_budget_with_secondary": true
+    },
+    {
+      "E": 80,
+      "phase2_cv_hours": 0.38,
+      "phase1_vgg_pair_hours": 0.1,
+      "phase1_resnet_pair_hours": 0.41,
+      "phase3_vgg_40_runs_hours": 1.85,
+      "phase3_resnet_40_runs_hours": 7.93,
+      "TOTAL_primary_only_hours": 2.33,
+      "TOTAL_with_secondary_hours": 10.67,
+      "fits_budget_primary_only": true,
+      "fits_budget_with_secondary": true
+    },
+    {
+      "E": 100,
+      "phase2_cv_hours": 0.47,
+      "phase1_vgg_pair_hours": 0.12,
+      "phase1_resnet_pair_hours": 0.52,
+      "phase3_vgg_40_runs_hours": 2.32,
+      "phase3_resnet_40_runs_hours": 9.91,
+      "TOTAL_primary_only_hours": 2.91,
+      "TOTAL_with_secondary_hours": 13.34,
+      "fits_budget_primary_only": true,
+      "fits_budget_with_secondary": true
+    }
+  ],
+  "projection_assumptions": {
+    "phase3_C3_C4_size_factor": 0.92,
+    "note": "n_flagged is unknown until Phase 2; 0.92 assumes ~8% of the 50k training set is flagged and removed in C3/C4."
+  },
+  "environment": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "gpu_capability": [
+      8,
+      6
+    ],
+    "gpu_total_mem_bytes": 25769148416,
+    "nvidia_driver": "610.88",
+    "cuda_version_torch_built_with": "12.8",
+    "cudnn_version": 91900,
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "numpy": "2.5.4",
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "hostname": "leo-pc",
+    "git_commit": "61ac4240b5acb79c00578a1af30ab7cb26447f69"
+  }
+}

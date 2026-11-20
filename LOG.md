@@ -253,3 +253,110 @@ end-of-line labels, every series also carries a distinct marker shape so identit
 color-alone, and `RESULTS.md` carries the full table of every plotted number. The
 accuracy-by-ambiguity figure is drawn as small multiples (one panel per condition, two series
 per panel) rather than eight series in one axes.
+
+
+---
+
+## 2026-11-20 04:10 — Phase 0 item 6, part 2: CIFAR-10 download recovered, timing run, E chosen
+
+### The CIFAR-10 download stalled and had to be recovered
+
+torchvision's download from `www.cs.toronto.edu` ran from 02:22 and stalled at
+**164 888 576 of 170 498 071 bytes at 02:50**, then made no progress for ~20 minutes. The
+process was still alive; torchvision uses `urllib` with no read timeout and no resume, so it
+would have hung indefinitely.
+
+Recovery: stopped that download, then resumed the same partial file with
+`curl -L -C - --speed-limit 10240 --speed-time 60 --retry 5`, which supports HTTP range
+resume and aborts-and-retries if throughput drops below 10 KB/s for 60 s. The remaining
+5.5 MB came down in 34 s.
+
+Verified before using it:
+
+```
+size 170498071 bytes
+md5  c58f30108f718f92721af3b95e74349a   (== torchvision's CIFAR10.tgz_md5)
+```
+
+The archive then extracted normally and `torchvision.datasets.CIFAR10` loaded
+(50000, 32, 32, 3) train / (10000, 32, 32, 3) test with the expected class order. No data was
+re-downloaded from scratch and nothing was patched around the checksum.
+
+**Note for the humans:** if the dataset ever needs re-fetching, prefer the curl command above
+over torchvision's downloader; that host is slow and stalls. `STATUS.md` has the fallback.
+
+### `python -m src.data` — test-set bookkeeping confirmed against the real dataset
+
+```
+n_test                                   10000
+n_cleanlab_flagged_sent_to_mturk           275
+n_label_errors_slice_b                      54
+n_correct_slice_a                         9946
+n_with_single_corrected_label               36
+n_ambiguous_excluded_from_corrected         18   (neither 9, both/multi-label 4, tie 5)
+n_flagged_but_not_confirmed_error          221
+cifar10h_argmax_agreement_with_original 0.9921
+torchvision_test_order_matches_label_errors  True
+```
+
+The last line is the assertion that matters: `torchvision`'s CIFAR-10 test labels are equal,
+element for element, to `label-errors/original_test_labels/cifar10_test_set_original_labels.npy`.
+The MTurk `id` is therefore a valid index into the test set as loaded by our own pipeline, not
+just into the paper's copy of it. Artifacts written to `artifacts/test_*.npy`.
+
+### Timing run: 2 epochs of each architecture
+
+Measured on the 3090 at batch 512, bf16 autocast, `channels_last`, GPU-resident data. The
+projection uses the **second** epoch, because the first pays cudnn autotuning and CUDA context
+setup.
+
+| model | s/epoch (steady) | first epoch | peak VRAM | params |
+|---|---:|---:|---:|---:|
+| VGG-11 | **1.52** | 21.8 s | 0.90 GiB | 9.2 M |
+| VGG-19 | **2.83** | 4.5 s | 1.37 GiB | 20.0 M |
+| ResNet-18 | **4.25** | 11.0 s | 1.56 GiB | 11.2 M |
+| ResNet-50 | **14.33** | 29.3 s | 6.71 GiB | 23.5 M |
+
+VGG-11's first epoch is the expensive one (21.8 s) because it was the first model in the
+process and paid the one-off CUDA context/kernel setup; VGG-19's first epoch cost only 4.5 s
+with the context already warm. In Phase 3 each run is its own process, so each pays that once
+(~20 s x 40 runs = ~13 min total, included in the real-time accounting at the end).
+
+Peak VRAM is 6.71 GiB worst case, comfortably inside the ~23 GiB usable, so the recipe does not
+need to change for the A100 either.
+
+### Projected GPU-hours against the 36 h cap
+
+| E | Phase 2 CV | Phase 1 VGG | Phase 3 VGG (40 runs) | **primary total** | + ResNet pair | fits 36 h? |
+|---:|---:|---:|---:|---:|---:|---|
+| 40 | 0.19 | 0.05 | 0.93 | **1.16** | 5.33 | yes / yes |
+| 50 | 0.24 | 0.06 | 1.16 | **1.46** | 6.67 | yes / yes |
+| 60 | 0.28 | 0.07 | 1.39 | **1.75** | 8.00 | yes / yes |
+| 70 | 0.33 | 0.08 | 1.62 | **2.04** | 9.34 | yes / yes |
+| 80 | 0.38 | 0.10 | 1.85 | **2.33** | 10.67 | yes / yes |
+| **100** | **0.47** | **0.12** | **2.32** | **2.91** | **13.34** | **yes / yes** |
+
+C3/C4 are assumed to be 92% of 50k (i.e. ~8% flagged); the true `n_flagged` is not known until
+Phase 2, and the projection is insensitive to it at this margin.
+
+### Decision: E = 100
+
+Every candidate E fits the 36 h cap with large margin — the whole project including the
+secondary ResNet pair projects to **13.3 h of the 36 h budget at E=100**, and the primary pair
+alone to 2.9 h. Because the budget is not the binding constraint, E was chosen against the
+other criterion TASK.md gives: the accuracy targets (ResNet-18 >= 94%, VGG-11 >= 91% on
+original labels). Test accuracy is monotone in E over this range for this recipe, so **E = 100,
+the top of the permitted 40-100 range, gives the most headroom on those targets.**
+
+`epochs: 100` is now written into `configs/default.yaml` and **frozen**. It was fixed before
+any Phase 3 run started and will not be changed; any later change goes in `DEVIATIONS.md`.
+
+### Phase 1 runs double as Phase 3's C1 seed-0 runs
+
+Phase 1 trains each architecture on C1 `orig` at seed 0 with the frozen recipe. That is
+bit-for-bit the same configuration as Phase 3's `<model>_orig_seed0` cells, so they are written
+to those same run directories and `scripts/run_main.sh` will skip them via `done.flag` instead
+of retraining. Nothing is reused across *different* configurations.
+
+Launched at 04:16:57 via `scripts/run_phase1.sh` (added), detached, logging to
+`runs/phase1.log`.

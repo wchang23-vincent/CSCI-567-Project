@@ -1,105 +1,130 @@
 # STATUS.md
 
-Last updated: 2026-11-20 02:55.
+Last updated: 2026-11-20 04:20.
 
-**Phase 0 is in progress.** Items 1–5 are complete; item 6 (the timing run) is blocked on the
-CIFAR-10 download, which is still finishing. Nothing from Phase 1 onward has been started, so
-**no value of E has been committed yet** and `configs/default.yaml` still holds the placeholder
-`epochs: 60`.
+**Phase 0 is complete. E = 100 is frozen. Phase 1 is training now** (launched 04:16:57,
+detached, logging to `runs/phase1.log`; expected to finish around 04:55).
 
 ---
 
-## What finished
+## Phase 0 — complete
 
-| Phase 0 item | State | Where the detail is |
+| Item | State | Detail in |
 |---|---|---|
 | 1. `nvidia-smi`, Python, disk | done | `LOG.md` 02:15 |
-| 2. venv + pinned requirements | done | `requirements.txt`, `LOG.md` 02:15 |
-| 3. network check | done — no manual downloads needed | `LOG.md` 02:15 |
-| 4. label-errors repo, 54 CIFAR-10 test errors | done | `LOG.md` 02:20 |
-| 5. CIFAR-10H, shape + agreement rate | done | `LOG.md` 02:24 |
-| 6. training pipeline + timing run | pipeline written & unit-checked; **timing run pending** | below |
+| 2. venv + pinned `requirements.txt` | done | `LOG.md` 02:15 |
+| 3. network check | done — **no manual downloads needed** | `LOG.md` 02:15, 04:10 |
+| 4. label-errors repo → 54 test-set errors | done | `LOG.md` 02:20 |
+| 5. CIFAR-10H shape + agreement rate | done | `LOG.md` 02:24 |
+| 6. pipeline + timing run → **E = 100** | done | `LOG.md` 02:30, 04:10 |
 
-### Environment, confirmed
+### Environment
 
 - Native Windows 11 (10.0.26300). **WSL2 is not installed**, so everything runs on native
-  Windows; long jobs launch detached via `scripts/launch_background.ps1`
-  (`Start-Process -WindowStyle Hidden`) instead of `nohup`.
-- RTX 3090, 24 GiB, driver 610.88, compute capability 8.6, bf16 supported. The GPU also drives
-  the desktop (WDDM), so ~1.4 GiB was already in use and usable VRAM is ~23 GiB.
+  Windows; long jobs launch detached (`scripts/launch_background.ps1`, or `nohup` which
+  Git-Bash does provide here) instead of relying on a Unix shell.
+- RTX 3090 24 GiB, driver 610.88, capability 8.6, bf16 supported. The GPU also drives the
+  desktop (WDDM) with ~1.4 GiB already in use, so ~23 GiB is usable.
 - Python 3.14.7, torch 2.11.0+cu128, torchvision 0.26.0+cu128, cuDNN 9.19.0, numpy 2.5.4,
-  cleanlab 2.9.0, scikit-learn 1.9.1, scipy 1.18.1.
-- Disk: 212 G free on `C:`.
+  cleanlab 2.9.0, scikit-learn 1.9.1, scipy 1.18.1. All pinned in `requirements.txt`.
+- Disk: 212 G free.
 
-### Key counts derived in Phase 0
+### Key counts (all verified against the real dataset)
 
 | Quantity | Value |
 |---|---|
 | CIFAR-10 test examples cleanlab flagged and sent to MTurk | 275 |
-| of those, human-confirmed label errors = **slice (b)** | **54** (matches the paper) |
-| flagged but *not* confirmed (majority stood by the given label) | 221 |
+| human-confirmed label errors = **slice (b)** | **54** (matches the paper) |
+| flagged but not confirmed (majority stood by the given label) | 221 |
 | slice (a), correctly labeled | 9946 |
-| slice (b) examples with a single corrected label | **36** |
-| slice (b) examples with no single corrected label | 18 (9 "neither", 4 multi-label, 5 ties) |
-| CIFAR-10H `argmax` agreement with the original test labels | **99.21%** |
+| slice (b) with a single corrected label | **36** |
+| slice (b) with no single corrected label | 18 (9 "neither", 4 multi-label, 5 ties) |
+| CIFAR-10H `argmax` agreement with original test labels | **99.21%** |
 | CIFAR-10H test images with zero human entropy | 4393 |
+| torchvision test order == label-errors order | **asserted True** |
 
-The MTurk consensus rule that yields 54 was reconstructed by enumerating six candidate rules
-and keeping the one that reproduces the paper's published count; the full enumeration is in
-`LOG.md` 02:20. This was fixed before any model was trained.
+The MTurk consensus rule yielding 54 was reconstructed by enumerating six candidate rules and
+keeping the one that reproduces the paper's published count (`LOG.md` 02:20). Fixed before any
+model was trained.
 
-### Pipeline checks already passed
+### Timing run (2 epochs each, batch 512, bf16, channels_last, GPU-resident data)
 
-- All four architectures build and run a bf16 `channels_last` forward pass:
-  VGG-11 9.23 M params, VGG-19 20.04 M, ResNet-18 11.17 M, ResNet-50 23.52 M.
-- GPU input pipeline: output is `channels_last`, centre crop of the padded tensor equals the
-  source, flips and crops vary per sample, un-normalization round-trips to 0–255, and
-  throughput is **1.32 M images/s** — so augmentation costs ~38 ms per 50 k epoch and the CPU
-  can never be the bottleneck.
-- LR schedule: linear warmup to 0.2 over the first 5% of steps (294 of 5880 at E=60), then
-  cosine to ~1.6e-8 at the last step; verified monotone after warmup.
-- Joint bootstrap (seeds × test examples): unbiased against the point estimate, and 10 000
-  resamples over the full 10 000-example test set take 1.2 s.
-- Every run's `config.json` captures GPU name, driver, CUDA, cuDNN, torch/torchvision/numpy
-  versions, platform, hostname and git commit.
+| model | s/epoch (steady) | first epoch | peak VRAM | params |
+|---|---:|---:|---:|---:|
+| VGG-11 | **1.52** | 21.8 s | 0.90 GiB | 9.2 M |
+| VGG-19 | **2.83** | 4.5 s | 1.37 GiB | 20.0 M |
+| ResNet-18 | **4.25** | 11.0 s | 1.56 GiB | 11.2 M |
+| ResNet-50 | **14.33** | 29.3 s | 6.71 GiB | 23.5 M |
+
+Augmentation runs at 1.32 M images/s (~38 ms per 50 k epoch), so the CPU is never the
+bottleneck. Peak VRAM 6.71 GiB worst case — the recipe needs no change for the A100.
+
+### Projected GPU-hours vs the 36 h cap
+
+| E | Ph2 CV | Ph1 VGG | Ph3 VGG (40 runs) | **primary total** | + ResNet pair | fits 36 h? |
+|---:|---:|---:|---:|---:|---:|---|
+| 40 | 0.19 | 0.05 | 0.93 | **1.16** | 5.33 | yes / yes |
+| 60 | 0.28 | 0.07 | 1.39 | **1.75** | 8.00 | yes / yes |
+| 80 | 0.38 | 0.10 | 1.85 | **2.33** | 10.67 | yes / yes |
+| **100** | **0.47** | **0.12** | **2.32** | **2.91** | **13.34** | **yes / yes** |
+
+**E = 100, frozen in `configs/default.yaml`.** Every candidate E fits the cap with large
+margin, so the budget was not the binding constraint; E was chosen against TASK.md's other
+criterion, the accuracy targets (ResNet-18 ≥ 94%, VGG-11 ≥ 91%), where more epochs give more
+headroom. The whole project including the secondary pair projects to **13.3 h of 36 h**.
+
+Phase 1's `<model>_orig_seed0` runs are bit-for-bit Phase 3's C1 seed-0 cells (same model,
+condition, seed, recipe), so `scripts/run_main.sh` will skip them via `done.flag` rather than
+retrain them.
 
 ---
 
-## What has not finished
+## In progress
 
-1. **CIFAR-10 download.** `external/cifar10/cifar-10-python.tar.gz` is still downloading from
-   `www.cs.toronto.edu` (164.9 MB of the expected 170.5 MB at 02:50). The link has been slow
-   throughout (~1 MB/s, with stalls). A watcher is running; the timing run starts automatically
-   once the archive extracts.
-   *If it ultimately fails*, the humans can drop the archive in by hand — see "Manual data
-   fallback" below.
-2. **Phase 0 item 6 — the timing run**, and therefore the choice of **E**.
-3. **Phases 1–4.** Not started.
+**Phase 1** — VGG-11, VGG-19, ResNet-18, ResNet-50 on C1 `orig`, seed 0, E=100.
+Started 04:16:57. At 04:20 VGG-11 was at epoch 38/100 and running at 1.3 s/epoch.
+Expected total ~38 min of training. Then `src/evaluate.py --phase1` produces the accuracy
+numbers, the prevalence sweep and `figures/phase1_prevalence.png`.
+
+## Not started
+
+- **Phase 2** — the 5-fold ResNet-18 CV, `find_label_issues`, the four conditions, image grids.
+- **Phase 3** — 40 primary runs (VGG-11/19 × 4 conditions × 5 seeds), then the secondary
+  ResNet pair if the budget allows (it is projected to).
+- **Phase 4** — `RESULTS.md` and the figures.
 
 ## Open problems
 
-- Nothing broken. One environment hazard was found and fixed: the system locale is **cp950**,
-  so Python's default text encoding is not UTF-8 and reading `configs/default.yaml` crashed with
-  `UnicodeDecodeError`. Every text `open()` in `src/` now passes `encoding="utf-8"`, and the
-  phase scripts export `PYTHONIOENCODING=utf-8` / `PYTHONUTF8=1` so redirected logs cannot die
-  on a non-ASCII character either.
-- The 3090 is shared with the desktop (Chrome, VS Code and a game launcher held ~1.4 GiB).
-  Timing numbers will reflect those real conditions. Closing those apps before Phase 3 would
-  make the runs somewhat faster and free VRAM, but is not required — the recipe is sized for
-  24 GiB and must not change between machines.
+None blocking. Two things were found and handled:
+
+1. **The CIFAR-10 download stalled** at 164.9 / 170.5 MB and hung for ~20 min (torchvision uses
+   `urllib` with no read timeout and no resume). Recovered by resuming the same partial file
+   with `curl -L -C -` plus a throughput floor; md5 then matched torchvision's expected
+   `c58f30108f718f92721af3b95e74349a` exactly. **If the dataset ever needs re-fetching, use the
+   curl command in the fallback section below rather than torchvision's downloader.**
+2. **The system locale is cp950**, so Python's default text encoding is not UTF-8 and reading
+   `configs/default.yaml` crashed with `UnicodeDecodeError`. Every text `open()` in `src/` now
+   passes `encoding="utf-8"`, and the phase scripts export `PYTHONIOENCODING=utf-8` /
+   `PYTHONUTF8=1` so redirected logs cannot die on a non-ASCII character either.
+
+Worth knowing: the 3090 is shared with the desktop (Chrome, VS Code, a game launcher held
+~1.4 GiB). Closing them would make runs somewhat faster and free VRAM, but is not required —
+the recipe is sized for 24 GiB and must not change between machines.
 
 ## Manual data fallback
 
-Only needed if the download never completes. CIFAR-10 is the single file:
+Only needed if the dataset has to be re-fetched.
 
-- <https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz> (170 498 071 bytes,
-  md5 `c58f30108f718f92721af3b95e74349a`)
-- Put it at `external/cifar10/cifar-10-python.tar.gz`, then run
-  `.venv/Scripts/python.exe -m src.data` — torchvision extracts it and `src/data.py` asserts
-  that the test-set order matches the label-errors files.
+```bash
+curl -L -C - --connect-timeout 30 --speed-limit 10240 --speed-time 60 --retry 5 \
+  -o external/cifar10/cifar-10-python.tar.gz \
+  https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
+md5sum external/cifar10/cifar-10-python.tar.gz   # c58f30108f718f92721af3b95e74349a
+.venv/Scripts/python.exe -m src.data             # extracts + asserts test-order alignment
+```
 
-The other two inputs are already on disk and need nothing:
-`external/label-errors` and `external/cifar-10h`.
+The other two inputs are already on disk and need nothing: `external/label-errors`
+(main @ `6d5d6b31`) and `external/cifar-10h`.
 
 ---
 
@@ -108,30 +133,23 @@ The other two inputs are already on disk and need nothing:
 All from the repo root, with `PY=.venv/Scripts/python.exe`.
 
 ```bash
-# Phase 0 end to end (idempotent: skips the download if present)
+# Phase 0 end to end (idempotent)
 scripts/run_phase0.sh
+$PY -m src.data            # just the label-error artifacts
+$PY -m src.timing          # just the timing run + budget projection
 
-# just the label-error artifacts
-$PY -m src.data
-
-# just the timing run + budget projection
-$PY -m src.timing
-
-# Phase 1 (seed 0 only), then its analysis + figure
-$PY -m src.train --model vgg11 --cond orig --seed 0
-$PY -m src.train --model vgg19 --cond orig --seed 0
-$PY -m src.train --model resnet18 --cond orig --seed 0
-$PY -m src.train --model resnet50 --cond orig --seed 0
+# Phase 1
+scripts/run_phase1.sh      # trains the four orig/seed0 runs, skips any with done.flag
 $PY -m src.evaluate --phase1
 
 # Phase 2
-scripts/run_phase2.sh          # or: $PY -m src.cleanlab_cv ; $PY -m src.build_conditions
+scripts/run_phase2.sh      # or: $PY -m src.cleanlab_cv ; $PY -m src.build_conditions
 
-# Phase 3 (resumable; skips any run directory with done.flag)
+# Phase 3 (resumable: skips any run directory with done.flag)
 scripts/run_main.sh                     # primary VGG pair, 40 runs
 scripts/run_main.sh --with-secondary    # adds the ResNet pair, 80 runs total
 
-# Phase 3 detached, so it survives the editor closing
+# Phase 3 detached so it survives the editor closing
 powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 \
     -Script scripts/run_main.sh -Log runs/main.log
 # progress:  Get-Content runs/main.log -Tail 40
@@ -141,11 +159,15 @@ powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 \
 $PY -m src.analyze
 ```
 
-A single run can always be redone by deleting just its directory:
-`rm -rf runs/vgg11_orig_seed0` then rerunning `scripts/run_main.sh`. Finished runs are never
-overwritten — `done.flag` is what makes the loop skip them.
+Redo a single run by deleting just its directory, e.g. `rm -rf runs/vgg11_orig_seed0`, then
+rerunning the phase script. Finished runs are never overwritten — `done.flag` is what makes the
+loops skip them. Failed runs are kept and appended to `runs/failures.log`.
 
 ## GPU-hours used so far
 
-Essentially zero: ~1 minute total, from the forward-pass and pipeline smoke tests. No training
-run has been executed yet.
+| Item | GPU time |
+|---|---|
+| smoke tests (forward passes, pipeline, bootstrap) | ~1 min |
+| timing run (2 epochs × 4 architectures) | ~2 min |
+| Phase 1 (in progress) | ~38 min expected |
+| **total so far** | **well under 1 h of the 36 h cap** |

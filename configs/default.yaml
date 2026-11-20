@@ -3,7 +3,8 @@
 # `epochs` is the single E chosen from the Phase 0 timing run. Once Phase 3 starts this file
 # must not change; any change after that point goes in DEVIATIONS.md with a reason.
 
-epochs: 60                 # E — see STATUS.md for the timing basis of this choice
+epochs: 100                # E — FROZEN 2026-11-20 03:05, before Phase 3. See STATUS.md
+                           # for the timing basis. Do not change; any change goes in DEVIATIONS.md.
 
 batch_size: 512
 eval_batch_size: 1000
