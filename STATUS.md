@@ -1,11 +1,12 @@
 # STATUS.md
 
-Last updated: 2026-12-11 23:35.
+Last updated: 2026-12-12 01:25.
 
-**Phases 0, 1 and 2 are complete. Phase 3 is 20/80 runs done (all of VGG-11) and resumed on
-2026-12-11 at 23:23** after a Windows Update restart killed it on 2026-11-20 at 06:25 (see
-`LOG.md`). The rest runs unattended. Early primary-pair results are expected at ~01:15 on
-2026-12-12, and the full results at ~11:45 on 2026-12-12.
+**Phases 0, 1 and 2 are complete. In Phase 3, the primary VGG pair is done (40/40), and the
+early primary-pair `RESULTS.md` and figures were written at 01:16 on 2026-12-12.** The
+secondary ResNet pair is training (1/40 done) and runs unattended. The final all-pairs
+`RESULTS.md` is expected at ~11:50 on 2026-12-12. Phase 3 had been interrupted by a Windows
+Update restart on 2026-11-20 at 06:25 and was resumed on 2026-12-11 at 23:23 (see `LOG.md`).
 
 Live progress: `Get-Content runs/main.log -Tail 40`, or `.venv/Scripts/python.exe scripts/progress.py`.
 Stop everything: `Stop-Process -Id (Get-Content runs/main.pid)`.
@@ -106,14 +107,22 @@ each, same draws for every model. Where the smaller model overtakes the larger o
 examples flagged (2.64%)**. The sanity gate passed. The four conditions are in
 `artifacts/conditions/`, and the inspection grids are in `artifacts/flagged_grid_*.png`.
 
-## Phase 3 — 20/80 runs done, running now
+## Phase 3 — 41/80 runs done, running now
 
 | pair | done | state |
 |---|---|---|
 | VGG-11 (primary) | 20/20 | done, committed in `7863c58` |
-| VGG-19 (primary) | 0/20 | **training now** (started with `vgg19_orig_seed0`) |
-| ResNet-18 (secondary) | 0/20 | queued |
+| VGG-19 (primary) | 20/20 | done 2026-12-12 01:16, committed in `e33c99f` |
+| ResNet-18 (secondary) | 1/20 | **training now** (`resnet18_orig_seed1`) |
 | ResNet-50 (secondary) | 0/20 | queued |
+
+No failed runs (`runs/failures.log` does not exist).
+
+**Early results (primary pair).** `src.analyze --models vgg11 vgg19` ran at 01:16 using all
+5 seeds in every cell. It wrote `RESULTS.md`, `figures/main_wronglabel_rate.png` and
+`figures/acc_by_ambiguity.png`, and copies are in `artifacts/early_vgg/`. The final
+analysis will overwrite `RESULTS.md` and `figures/` with all four models, but the copies in
+`artifacts/early_vgg/` will stay.
 
 **Interruption.** On 2026-11-20 at 06:25:05, Windows Update (`MoUsoCoreWorker.exe`) restarted
 the machine three epochs into `vgg19_orig_seed0`. There was no error, and no run failed. The
@@ -123,11 +132,9 @@ cause: on AC, sleep and hibernate are both set to "never". Full diagnosis is in 
 **What is running.** `scripts/run_resume.sh` runs detached, with its PID in `runs/main.pid`.
 It does the following in order:
 
-1. the remaining 20 VGG-19 runs;
-2. **early Phase 4** on the primary pair: `src.analyze --models vgg11 vgg19` writes
-   `RESULTS.md` and the figures, and copies them to `artifacts/early_vgg/` so that step 4 does
-   not lose them;
-3. the 40 ResNet runs;
+1. ~~the remaining 20 VGG-19 runs~~ (done 01:16);
+2. ~~**early Phase 4** on the primary pair~~ (done 01:16; output in `artifacts/early_vgg/`);
+3. the 40 ResNet runs (**in progress**);
 4. **final Phase 4** on all pairs, which overwrites `RESULTS.md` and the figures.
 
 Unlike `run_remaining.sh`, this script does not rerun Phase 2, so the condition files stay
@@ -138,10 +145,10 @@ the same as the ones the finished runs used. Everything is resumable: any run di
 
 | | |
 |---|---|
-| VGG-19 (20 runs) done | ~01:10 on 12-12 |
-| early Phase 4 (VGG pair) | ~01:15 on 12-12 |
-| ResNet-18 (20 runs) done | ~03:40 on 12-12 |
-| ResNet-50 (20 runs) done, final Phase 4 | ~11:45 on 12-12 |
+| VGG-19 (20 runs) done | **01:16 on 12-12 (actual)** |
+| early Phase 4 (VGG pair) | **01:16 on 12-12 (actual)** |
+| ResNet-18 (20 runs) done | ~03:40 on 12-12 (~7 min/run) |
+| ResNet-50 (20 runs) done, final Phase 4 | ~11:50 on 12-12 (~24 min/run) |
 
 **Risk.** Windows Update could restart the machine again, because the 06:25 restart happened
 inside the configured active hours (14:00–07:00). No restart is pending right now. Pausing
@@ -154,7 +161,7 @@ directory that has no `done.flag` and relaunch the same command. Nothing else is
   cleanlab-flagged *training* examples (fixed seed 7), each captioned with its given label and
   cleanlab's suggestion. TASK.md asks that these be judged by hand; I have deliberately not
   classified them.
-- **Write the analysis and conclusions.** `RESULTS.md` will contain numbers, slice sizes and
+- **Write the analysis and conclusions.** `RESULTS.md` contains numbers, slice sizes and
   low-n flags only, with no interpretation, per the course rules.
 
 ## Open problems
@@ -240,7 +247,7 @@ loops skip them.
 | smoke tests + timing run | ~3 min |
 | Phase 1 (4 runs) | 40 min |
 | Phase 2 CV | ~28 min |
-| Phase 3 VGG-11 (20 runs, done) | 0.83 h |
+| Phase 3 so far (VGG-11 ×20, VGG-19 ×20, ResNet-18 ×1) | 2.75 h |
 | Phase 3 lost to the 11-20 restart (3 epochs of VGG-19) | ~0.5 min |
-| Phase 3 remaining (projected: VGG-19, ResNet-18, ResNet-50) | ~12.2 h |
-| **projected total** | **~13.9 h of the 36 h cap** |
+| Phase 3 remaining (projected: ResNet-18, ResNet-50) | ~10.4 h |
+| **projected total** | **~14.3 h of the 36 h cap** |
