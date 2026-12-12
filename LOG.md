@@ -677,3 +677,36 @@ sample is identical; only the layout changed.
 
 The sanity gate reported `n_flagged = 1322 (2.64%)` and **GATE PASS**, so the chained runner
 moved straight on to Phase 3 with the primary VGG pair first.
+
+## 2026-12-11 23:30 — Phase 3 interrupted by a Windows Update restart; resumed
+
+**What happened.** `runs/main.log` stops at 2026-11-20 06:25:04, three epochs into
+`vgg19_orig_seed0` (epoch 3/100, train acc 0.709). The runner's PID 10896 (from `runs/main.pid`)
+no longer exists, and `runs/main.err.log` is empty: no Python error, no failure line, nothing
+in `runs/failures.log`. The first guess was sleep, a reboot or a logoff. The System event log
+settles it: a **Windows Update automatic restart**.
+
+- 06:25:05 — event 1074: `MoUsoCoreWorker.exe` initiates a planned restart as SYSTEM
+  (reason code 0x80020010, "Service Pack (planned)"). That is the same second the log ends.
+- 06:27:27 — event 1074: `TrustedInstaller.exe` initiates a second restart (0x80020003).
+- 06:27:33 — shutdown; 06:27:54 — boot; 06:28:33 — KB5132057 (26300.10075) and
+  KB5137006 (.NET) reported installed.
+
+It was not idle sleep. The power settings (checked, not changed) are: sleep after **never** on
+AC and 10 min on DC; hibernate **never** on both; S3 and hibernate are available on this
+machine. Windows Update active hours are 14:00–07:00, so the restart happened inside them.
+No restart is pending now (`RebootRequired` and CBS `RebootPending` are both absent).
+Preventing a repeat (pausing updates, etc.) is left to the humans.
+
+**Recovery.**
+1. The 20 finished VGG-11 runs (all with `done.flag`) were committed first (`7863c58`).
+2. `runs/vgg19_orig_seed0/` held only a three-row `train_log.csv` and no `done.flag`, so it was
+   not a finished run. It was deleted and will be retrained from scratch.
+3. The old log was kept as `runs/main_2026-11-20.log`.
+4. The rest of the work is relaunched with the new `scripts/run_resume.sh`, not
+   `run_remaining.sh`, because that script reruns Phase 2's `build_conditions` and would
+   rewrite the condition files the finished runs were trained on. Order: the rest of the VGG
+   pair (20 VGG-19 runs) → `src.analyze --models vgg11 vgg19` (early RESULTS.md + figures,
+   also copied to `artifacts/early_vgg/`) → the 40 ResNet runs → full `src.analyze`.
+   `src.analyze` already handles a model subset (`--models`, and it drops incomplete pairs),
+   so it was not modified.

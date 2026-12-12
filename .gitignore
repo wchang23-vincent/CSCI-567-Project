@@ -1,19 +1,29 @@
-# datasets, checkpoints, logits — never committed (TASK.md)
-external/cifar10/
-external/label-errors/
-external/cifar-10h/
+# datasets and cloned repos — never committed (TASK.md); README says how to re-fetch them
+external/
 .venv/
 __pycache__/
 *.pyc
 
-# per-run outputs: logits and flagged predictions are large and regenerable
-runs/**/test_logits.npy
-runs/**/train_preds.npy
+# per-run outputs: test_logits.npy and train_preds.npy ARE committed (~36 MB for all 80 runs)
+# so anyone can recompute RESULTS.md without retraining. Checkpoints are not.
 runs/**/*.pt
 runs/**/*.pth
+# live runner logs and PID files (the history is in LOG.md); failures.log is kept
 runs/*.log
+!runs/failures.log
 runs/*.pid
 
-# large derived arrays
-artifacts/train_pred_probs.npy
+# scratch from scripts
 artifacts/_tmp_*
+
+# editor / OS / local tool files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/settings.local.json
+.env
+.env.*

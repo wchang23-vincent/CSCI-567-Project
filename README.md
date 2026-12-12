@@ -11,6 +11,17 @@ mistakes in the training labels, and the original test set rewards them for it.
 **The alternative.** The larger model is simply better on ambiguous images, not copying
 annotator habits.
 
+> **For teammates — read this first.**
+>
+> - **Read** this README, `STATUS.md` (live progress) and `RESULTS.md` (once it is generated).
+>   You do not need to read the code to write the report.
+> - **Do not change `configs/default.yaml` or `src/train.py`.** The training recipe is frozen
+>   while Phase 3 runs; changing it would make the runs inconsistent and break the results.
+> - **To change anything else** (an analysis script, a figure), make a branch and open a pull
+>   request. Do not push to `main`.
+> - `runs/` holds every finished run's saved test logits, so `python -m src.analyze`
+>   recomputes all the numbers without retraining.
+
 **Experiment.** Train a small and a large model on four versions of the CIFAR-10 training set,
 then evaluate every model on the CIFAR-10 test set split into the examples Northcutt et al.
 found correctly labeled and the ones they found mislabeled.
