@@ -1,0 +1,9 @@
+model,subset,n,original_hits,original_pct,corrected_hits,corrected_pct,paper_original_pct,paper_corrected_pct
+vgg11_bn,full,10000,9239,92.39,,,,
+vgg11_bn,paper18,18,5,27.78,10,55.56,27.78,66.67
+vgg11_bn,team36,36,10,27.78,21,58.33,,
+vgg11_bn,error54,54,14,25.93,,,,
+vgg19_bn,full,10000,9395,93.95,,,,
+vgg19_bn,paper18,18,6,33.33,10,55.56,50.00,38.89
+vgg19_bn,team36,36,13,36.11,17,47.22,,
+vgg19_bn,error54,54,18,33.33,,,,

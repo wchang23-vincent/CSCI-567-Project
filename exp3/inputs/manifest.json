@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/huyvnphan/PyTorch_CIFAR10",
+  "source_commit": "641cac24371b17052b9bb6e56af1c83b5e97cd7f",
+  "weight_archive": "https://drive.google.com/file/d/17fmN8eQdLpq2jIMQ_X0IXDPXfI9oVWgq/view",
+  "dataset": "CIFAR-10",
+  "mean": [
+    0.4914,
+    0.4822,
+    0.4465
+  ],
+  "std": [
+    0.2471,
+    0.2435,
+    0.2616
+  ],
+  "weights": {
+    "vgg11_bn": {
+      "file": "cifar10_models/state_dicts/vgg11_bn.pt",
+      "sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+      "bytes": 112640861,
+      "parameters": 28149514,
+      "output_classes": 10
+    },
+    "vgg19_bn": {
+      "file": "cifar10_models/state_dicts/vgg19_bn.pt",
+      "sha256": "651231f5bcdbff1500e0b1bb65b6a5a474e7c58dd8c5838cd838d52a206da4aa",
+      "bytes": 155919061,
+      "parameters": 38958922,
+      "output_classes": 10
+    }
+  }
+}

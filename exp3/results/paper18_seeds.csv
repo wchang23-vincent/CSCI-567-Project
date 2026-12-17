@@ -1,0 +1,10 @@
+source,original_vgg11_pct,original_vgg19_pct,corrected_vgg11_pct,corrected_vgg19_pct,original_leader,corrected_leader,paper_direction_reversal
+Table S2,27.78,50.00,66.67,38.89,vgg19,vgg11,True
+Public,27.78,33.33,55.56,55.56,vgg19,tie,False
+C1 seed 0,33.33,33.33,55.56,50.00,tie,vgg11,False
+C1 seed 1,33.33,44.44,50.00,50.00,vgg19,tie,False
+C1 seed 2,33.33,33.33,50.00,61.11,tie,vgg19,False
+C1 seed 3,22.22,27.78,55.56,61.11,vgg19,vgg19,False
+C1 seed 4,44.44,33.33,44.44,61.11,vgg11,vgg19,False
+C1 mean,33.33,34.44,51.11,56.67,vgg19,vgg19,False
+C1 sample SD,7.86,6.09,4.65,6.09,,,

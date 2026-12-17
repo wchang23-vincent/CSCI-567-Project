@@ -1,0 +1,100 @@
+{
+  "run": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "batch_size": 128,
+    "inputs_sha256": "7e74a9064e01d7bba76d97e74d875bd1e886736935c7ad609c4dbbc24a40819b",
+    "checkpoints": {
+      "repository": "https://github.com/huyvnphan/PyTorch_CIFAR10",
+      "source_commit": "641cac24371b17052b9bb6e56af1c83b5e97cd7f",
+      "weight_archive": "https://drive.google.com/file/d/17fmN8eQdLpq2jIMQ_X0IXDPXfI9oVWgq/view",
+      "dataset": "CIFAR-10",
+      "mean": [
+        0.4914,
+        0.4822,
+        0.4465
+      ],
+      "std": [
+        0.2471,
+        0.2435,
+        0.2616
+      ],
+      "weights": {
+        "vgg11_bn": {
+          "file": "cifar10_models/state_dicts/vgg11_bn.pt",
+          "sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+          "bytes": 112640861,
+          "parameters": 28149514,
+          "output_classes": 10
+        },
+        "vgg19_bn": {
+          "file": "cifar10_models/state_dicts/vgg19_bn.pt",
+          "sha256": "651231f5bcdbff1500e0b1bb65b6a5a474e7c58dd8c5838cd838d52a206da4aa",
+          "bytes": 155919061,
+          "parameters": 38958922,
+          "output_classes": 10
+        }
+      }
+    }
+  },
+  "scores": {
+    "vgg11_bn": {
+      "full": {
+        "n": 10000,
+        "original_hits": 9239,
+        "original_pct": 92.39
+      },
+      "paper18": {
+        "n": 18,
+        "original_hits": 5,
+        "original_pct": 27.77777777777778,
+        "corrected_hits": 10,
+        "corrected_pct": 55.55555555555556,
+        "other_hits": 3
+      },
+      "team36": {
+        "n": 36,
+        "original_hits": 10,
+        "original_pct": 27.77777777777778,
+        "corrected_hits": 21,
+        "corrected_pct": 58.333333333333336,
+        "other_hits": 5
+      },
+      "error54": {
+        "n": 54,
+        "original_hits": 14,
+        "original_pct": 25.925925925925927
+      }
+    },
+    "vgg19_bn": {
+      "full": {
+        "n": 10000,
+        "original_hits": 9395,
+        "original_pct": 93.95
+      },
+      "paper18": {
+        "n": 18,
+        "original_hits": 6,
+        "original_pct": 33.333333333333336,
+        "corrected_hits": 10,
+        "corrected_pct": 55.55555555555556,
+        "other_hits": 2
+      },
+      "team36": {
+        "n": 36,
+        "original_hits": 13,
+        "original_pct": 36.111111111111114,
+        "corrected_hits": 17,
+        "corrected_pct": 47.22222222222222,
+        "other_hits": 6
+      },
+      "error54": {
+        "n": 54,
+        "original_hits": 18,
+        "original_pct": 33.333333333333336
+      }
+    }
+  }
+}

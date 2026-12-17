@@ -1,0 +1,5 @@
+*.pt
+*.pth
+*.zip
+*.npz
+.ipynb_checkpoints/
