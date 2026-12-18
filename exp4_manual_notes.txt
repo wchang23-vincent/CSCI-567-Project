@@ -1,0 +1,104 @@
+img_id,human_label,anomaly_type,comment
+31923,ANOMALY,occlusion,Subject partially occluded and detail blurred; visual features degraded, occlusion anomaly
+1127,ANOMALY,ambiguous,Facial features blurry; cat and dog features mixed, hard for human to distinguish
+48139,OK,none,Subject is identifiable as dog category; given label is acceptable, cleanlab false positive
+5411,ANOMALY,occlusion,Dog heavily occluded by wire mesh, key visual features destroyed
+25230,ANOMALY,ambiguous,Subject features unclear; cat-dog category boundary is visually ambiguous
+5751,ANOMALY,ambiguous,Dark lighting and fur occlusion blur facial details; cannot reliably tell cat vs dog
+18735,OK,none,Clear fighter jet, given label airplane is correct, cleanlab false positive
+29921,ANOMALY,ambiguous,Animal curled up, face unclear; cat-dog boundary visually ambiguous
+23969,ANOMALY,ambiguous,Pickup truck lies on visual boundary between automobile and truck
+15339,OK,none,Deer in forest scene, given label deer is correct, cleanlab false positive
+10595,ANOMALY,ambiguous,Infant animal with underdeveloped features; low category discriminatory
+31973,ANOMALY,ambiguous,Angle and fur occlusion blur facial features; hard to distinguish cat vs dog
+27289,OK,none,Fluffy puppy on blue background, given label dog is correct, cleanlab false positive
+26753,OK,none,Still identifiable as dog under dim light; given label correct, cleanlab false positive
+17051,ANOMALY,ambiguous,Side profile with limited features; category boundary visually ambiguous
+24065,OK,none,Light‑colored kitten, given label cat is correct, cleanlab false positive
+23515,OK,none,White puppy, given label dog is correct, cleanlab false positive
+39953,OK,none,Indoor scene still recognizable as vehicle; given label is reasonable
+30704,ANOMALY,ambiguous,Long-face animal with mixed features; horse-cat category boundary ambiguous
+23389,ANOMALY,ambiguous,Heavily blurred; cannot identify as cat or truck
+47346,ANOMALY,ambiguous,Dark silhouette with limited features; low category discriminatory
+26625,ANOMALY,ambiguous,Mixed scene subjects; category boundary blurred, hard to classify clearly
+8619,OK,none,Running horse silhouette, given label horse is correct, cleanlab false positive
+32724,ANOMALY,ambiguous,Van lies on boundary between automobile and truck; visually ambiguous
+15122,ANOMALY,ambiguous,Fluffy light‑colored animal; hair obscures face, hard cat-dog distinction
+
+41818,OK,none,Image shows aircraft over water; given label airplane is correct, cleanlab false positive
+38628,OK,none,Clear airplane in grass background; given label airplane is correct, cleanlab false positive
+43682,OK,none,Jumping deer with distinct limbs; given label deer is correct, cleanlab false positive
+6576,ANOMALY,ambiguous,White vehicle on water surface; boundary between ship and automobile is visually ambiguous
+49785,ANOMALY,ambiguous,Van-type vehicle lies on the boundary between truck and automobile; visually ambiguous
+29558,OK,none,Two dogs sitting indoors; given label dog is correct, cleanlab false positive
+42772,OK,none,Animal with canine body proportions; given label dog is correct, cleanlab false positive
+6496,OK,none,Clear orange cat face; given label cat is correct, cleanlab false positive
+28839,OK,none,Subject identifiable as cat with overexposed fur; given label cat is correct, cleanlab false positive
+22378,OK,none,Deer with antler shape identifiable; given label deer is correct, cleanlab false positive
+3594,OK,none,Curled orange-white cat sleeping; given label cat is correct, cleanlab false positive
+40870,OK,none,Grayscale animal with feline facial features; given label cat is correct, cleanlab false positive
+22831,OK,none,Dark bird perched on tree branches; given label bird is correct, cleanlab false positive
+11799,OK,none,Car on desert highway; given label automobile is correct, cleanlab false positive
+16789,OK,none,Frog with spread limbs on yellow background; given label frog is correct, cleanlab false positive
+22716,OK,none,Toy propeller airplane; given label airplane is correct, cleanlab false positive
+35179,OK,none,Airplane in flight with contrail; given label airplane is correct, cleanlab false positive
+33740,OK,none,Reclining deer with distinct body shape; given label deer is correct, cleanlab false positive
+30683,ANOMALY,ambiguous,Dark silhouette against foliage; hard to distinguish cat vs small bird
+46231,OK,none,Black cat in warm indoor lighting; given label cat is correct, cleanlab false positive
+24571,ANOMALY,ambiguous,Cluttered scene with low-contrast animal; category discriminatory is low
+40969,OK,none,Canine facial structure identifiable; given label dog is correct, cleanlab false positive
+14232,OK,none,Animal with feline body posture identifiable as cat; given label cat is correct, cleanlab false positive
+629,OK,none,Cat from behind with dark ears; given label cat is correct, cleanlab false positive
+40611,ANOMALY,ambiguous,Grayscale reclining animal; low facial detail, cat-dog ambiguous
+
+48261,ANOMALY,occlusion,Small boat partially occluded by a person; key ship-like features obscured, category identification difficult
+37247,OK,none,Clear bird head with distinct beak; given label bird is correct, cleanlab false positive
+8601,OK,none,Brown lying dog with clear canine features; given label dog is correct, cleanlab false positive
+13533,OK,none,Animal with feline body proportions; given label cat is correct, cleanlab false positive
+43524,OK,none,Standing deer with distinct body shape; given label deer is correct, cleanlab false positive
+21292,OK,none,Squat animal in grass consistent with frog posture; given label frog is correct, cleanlab false positive
+37790,OK,none,Dark canine with object beside it; given label dog is correct, cleanlab false positive
+24666,OK,none,Fluffy cat with distinct feline face; given label cat is correct, cleanlab false positive
+46864,OK,none,Clear propeller airplane on striped background; given label airplane is correct, cleanlab false positive
+43731,OK,none,Side view of airplane with windows; given label airplane is correct, cleanlab false positive
+35000,OK,none,Dark puppy with pointed ears, clear canine features; given label dog is correct, cleanlab false positive
+36728,OK,none,Standing cat in side profile with long tail; given label cat is correct, cleanlab false positive
+14125,OK,none,Curled light animal with feline body shape; given label cat is correct, cleanlab false positive
+33640,ANOMALY,ambiguous,Front view of pickup-style vehicle; boundary between automobile and truck is ambiguous
+38787,ANOMALY,ambiguous,Animal with mixed features; boundary between deer and dog visually ambiguous
+39054,OK,none,Light animal on branches consistent with frog shape; given label frog is correct, cleanlab false positive
+46403,OK,none,Pale animal with frog-like body posture; given label frog is correct, cleanlab false positive
+41514,ANOMALY,ambiguous,Dark patterned animal with indistinct facial details; cat-dog boundary visually ambiguous
+7068,OK,none,Small bird held in hand, distinct beak visible; given label bird is correct, cleanlab false positive
+13406,OK,none,Boat on water with clear hull shape; given label ship is correct, cleanlab false positive
+26051,OK,none,Black flying silhouette against blue sky, bird wing shape; given label bird is correct, cleanlab false positive
+22574,OK,none,Clear horse with rider; given label horse is correct, cleanlab false positive
+40836,OK,none,Gray animal with frog-like body form; given label frog is correct, cleanlab false positive
+43196,ANOMALY,ambiguous,Spotted brown animal on grass; deer vs frog boundary visually ambiguous
+7866,OK,none,Curled brown animal consistent with frog posture; given label frog is correct, cleanlab false positive
+
+11723,ANOMALY,ambiguous,Slender animal with elongated neck; visual boundary between dog and bird is ambiguous due to pose and low resolution
+2154,ANOMALY,ambiguous,Heavily blurred grayscale animal; cat vs deer category boundary is visually ambiguous
+25194,OK,none,Stylized black and white cat with distinct feline silhouette; given label cat is correct, cleanlab false positive
+26135,ANOMALY,ambiguous,Blurry dark animal shape with low resolution; hard to distinguish frog vs cat
+30753,ANOMALY,ambiguous,Heavily blurred gray-white subject with washed-out features; cat vs bird visually ambiguous
+2948,OK,none,Dark bird in side profile with distinct avian head shape; given label bird is correct, cleanlab false positive
+10496,OK,none,Clear brown horse head in side profile; given label horse is correct, cleanlab false positive
+14353,OK,none,Long-necked bird in green background with clear avian silhouette; given label bird is correct, cleanlab false positive
+21553,OK,none,Standing brown horse in earthy background; given label horse is correct, cleanlab false positive
+24141,OK,none,White spotted horse with distinct equine body; given label horse is correct, cleanlab false positive
+38595,OK,none,Close-up white horse head with distinct equine facial features; given label horse is correct, cleanlab false positive
+11142,OK,none,Dark dog face with visible canine facial features; given label dog is correct, cleanlab false positive
+46942,OK,none,Two horses on grass field; given label horse is correct, cleanlab false positive
+652,OK,none,White horse running on grass with clear equine posture; given label horse is correct, cleanlab false positive
+38585,OK,none,Tanker truck on road with distinct vehicle shape; given label truck is correct, cleanlab false positive
+23916,OK,none,Close-up bulldog-like dog face with distinct canine features; given label dog is correct, cleanlab false positive
+44245,OK,none,White airplane on the ground with clear aircraft silhouette; given label airplane is correct, cleanlab false positive
+33200,OK,none,Silver pickup-style vehicle on grass; given label truck is correct, cleanlab false positive
+19024,OK,none,Brown dog head viewed from above with clear canine shape; given label dog is correct, cleanlab false positive
+36506,OK,none,Front view of dark airplane with visible cockpit; given label airplane is correct, cleanlab false positive
+14422,OK,none,Black cat sitting on furniture with distinct feline silhouette; given label cat is correct, cleanlab false positive
+48426,ANOMALY,ambiguous,Black and white animal with mixed features; cat-dog category boundary visually ambiguous
+48786,OK,none,White and brown dog with distinct canine head shape; given label dog is correct, cleanlab false positive
+38145,ANOMALY,ambiguous,Deer-like animal with indistinct antlers; boundary between horse and deer visually ambiguous
+46983,OK,none,Two birds perched on branch; given label bird is correct, cleanlab false positive
