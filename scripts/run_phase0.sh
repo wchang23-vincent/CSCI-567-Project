@@ -41,4 +41,4 @@ echo "=== timing run: 2 epochs of each architecture ==="
 "$PY" -m src.timing
 
 echo
-echo "Phase 0 done. See STATUS.md for the timing table and the epoch-budget decision."
+echo "Phase 0 done."
