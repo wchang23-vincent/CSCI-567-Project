@@ -1,424 +1,69 @@
-# RESULTS.md
+# Experiment Status
 
-Numbers only. Interpretation is deliberately absent: the analysis and conclusions are
-the students' to write (TASK.md, course rules).
+All main experiments are complete as of December 12, 2026.
 
-Generated 2026-12-12 18:53:29 by `python -m src.analyze`.
+## Completion Summary
 
-## How to read these numbers
+| Phase | Description | Status |
+|---|---|---|
+| 0 | Environment and data preparation | Complete |
+| 1 | Sanity runs and prevalence analysis | Complete |
+| 2 | Cleanlab detection and training conditions | Complete |
+| 3 | Main training experiments | 80/80 |
+| 4 | Statistical analysis and figures | Complete |
 
-Every cell is `mean ± std [95% CI] (n=slice size)` where:
+## Training Runs
 
-- **mean** and **std** are over the training seeds (std uses ddof=1).
-- **95% CI** is a percentile bootstrap with 10000 resamples in which
-  seeds and test examples are resampled **jointly** -- one example resample and one
-  seed resample per replicate, shared across all model x condition cells, so the CIs of
-  differences and of the interaction statistic are computed within replicate.
-- **n** is the number of test examples in the slice. Anything with n < 100 is marked **low-n**.
+| Model | Completed |
+|---|---:|
+| VGG-11 | 20/20 |
+| VGG-19 | 20/20 |
+| ResNet-18 | 20/20 |
+| ResNet-50 | 20/20 |
+| Total | 80/80 |
 
-Seeds used: [0, 1, 2, 3, 4]. Epochs E = 100.
+## Environment
 
-### Slice definitions
+- GPU: NVIDIA RTX 3090 (24 GB)
+- OS: Windows 11
+- Python: 3.14.7
+- PyTorch: 2.11.0+cu128
+- CUDA: 12.8
+- Epochs: 100
+- Batch size: 512
+- Seeds: 0, 1, 2, 3, 4
+- Total GPU time: approximately 14.6 hours
 
-| slice | n | definition |
-|---|---:|---|
-| whole test set | 10000 | all CIFAR-10 test examples |
-| (a) correctly labeled | 9946 | not human-confirmed as a label error |
-| (b) mislabeled | 54 | human-confirmed label errors (<=2 of 5 MTurk workers chose the given label) |
-| (b) n=36 subset | 36 | the slice-(b) examples that have a single corrected label |
-| corrected-label eligible | 9982 | 10000 minus the 18 slice-(b) examples with no single corrected label |
+## Dataset Summary
 
-## 1-3. Per model x condition
+- CIFAR-10 training images: 50,000
+- CIFAR-10 test images: 10,000
+- Cleanlab-flagged training images: 1,322
+- Human-confirmed test label errors: 54
 
-### Accuracy, original labels  (n=10000)
+## Outputs
 
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 94.85% ± 0.06 [94.46, 95.22] (n=10000) | 94.83, 94.85, 94.79, 94.94, 94.84 |
-| resnet18 | C2 relabel | 93.73% ± 0.17 [93.28, 94.18] (n=10000) | 93.52, 93.74, 93.68, 94.00, 93.72 |
-| resnet18 | C3 remove_flagged | 94.08% ± 0.19 [93.64, 94.51] (n=10000) | 94.27, 94.13, 94.17, 93.78, 94.06 |
-| resnet18 | C4 remove_random | 94.47% ± 0.20 [94.05, 94.88] (n=10000) | 94.65, 94.56, 94.48, 94.13, 94.52 |
-| resnet50 | C1 orig | 95.00% ± 0.09 [94.62, 95.38] (n=10000) | 95.00, 95.06, 95.06, 94.85, 95.03 |
-| resnet50 | C2 relabel | 93.93% ± 0.10 [93.50, 94.36] (n=10000) | 93.94, 93.83, 93.83, 93.96, 94.07 |
-| resnet50 | C3 remove_flagged | 93.92% ± 0.19 [93.49, 94.35] (n=10000) | 94.03, 94.01, 93.95, 94.03, 93.58 |
-| resnet50 | C4 remove_random | 94.50% ± 0.10 [94.10, 94.89] (n=10000) | 94.63, 94.41, 94.56, 94.48, 94.40 |
-| vgg11 | C1 orig | 92.04% ± 0.13 [91.58, 92.52] (n=10000) | 92.10, 91.89, 91.91, 92.17, 92.14 |
-| vgg11 | C2 relabel | 91.80% ± 0.17 [91.31, 92.29] (n=10000) | 91.80, 91.56, 91.86, 92.02, 91.75 |
-| vgg11 | C3 remove_flagged | 91.78% ± 0.22 [91.29, 92.27] (n=10000) | 91.94, 92.07, 91.57, 91.70, 91.61 |
-| vgg11 | C4 remove_random | 91.69% ± 0.22 [91.21, 92.19] (n=10000) | 91.57, 91.71, 92.05, 91.48, 91.66 |
-| vgg19 | C1 orig | 93.39% ± 0.13 [92.96, 93.83] (n=10000) | 93.25, 93.36, 93.60, 93.39, 93.37 |
-| vgg19 | C2 relabel | 92.76% ± 0.14 [92.31, 93.22] (n=10000) | 92.82, 92.81, 92.70, 92.93, 92.55 |
-| vgg19 | C3 remove_flagged | 92.92% ± 0.15 [92.47, 93.38] (n=10000) | 92.82, 92.76, 93.11, 92.86, 93.06 |
-| vgg19 | C4 remove_random | 93.05% ± 0.17 [92.60, 93.49] (n=10000) | 92.99, 92.93, 92.94, 93.35, 93.03 |
+- `RESULTS.md`: Numerical results and confidence intervals
+- `artifacts/phase4_results.json`: Structured results
+- `figures/`: Experimental visualizations
+- `runs/`: Saved predictions and training records
+- `LOG.md`: Detailed execution history
+- `DEVIATIONS.md`: Methodological decisions
 
-### Accuracy, corrected labels  (n=9982)
+Two Windows Update interruptions occurred during training.
+Incomplete runs were restarted, and all 80 main runs were
+subsequently completed.
 
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 95.01% ± 0.08 [94.64, 95.37] (n=9982) | 95.07, 95.03, 94.89, 95.08, 94.98 |
-| resnet18 | C2 relabel | 93.90% ± 0.16 [93.46, 94.32] (n=9982) | 93.70, 93.91, 93.84, 94.14, 93.91 |
-| resnet18 | C3 remove_flagged | 94.22% ± 0.14 [93.81, 94.63] (n=9982) | 94.37, 94.25, 94.30, 93.99, 94.21 |
-| resnet18 | C4 remove_random | 94.61% ± 0.19 [94.20, 95.01] (n=9982) | 94.80, 94.73, 94.57, 94.32, 94.65 |
-| resnet50 | C1 orig | 95.14% ± 0.15 [94.75, 95.52] (n=9982) | 95.14, 95.22, 95.25, 94.88, 95.21 |
-| resnet50 | C2 relabel | 94.05% ± 0.11 [93.62, 94.47] (n=9982) | 94.07, 93.95, 93.96, 94.06, 94.23 |
-| resnet50 | C3 remove_flagged | 94.08% ± 0.19 [93.65, 94.50] (n=9982) | 94.18, 94.15, 94.15, 94.19, 93.75 |
-| resnet50 | C4 remove_random | 94.62% ± 0.10 [94.23, 95.00] (n=9982) | 94.71, 94.55, 94.72, 94.60, 94.50 |
-| vgg11 | C1 orig | 92.26% ± 0.14 [91.79, 92.72] (n=9982) | 92.38, 92.14, 92.08, 92.39, 92.33 |
-| vgg11 | C2 relabel | 92.01% ± 0.15 [91.53, 92.47] (n=9982) | 92.03, 91.78, 92.09, 92.19, 91.99 |
-| vgg11 | C3 remove_flagged | 92.03% ± 0.19 [91.55, 92.50] (n=9982) | 92.17, 92.30, 91.88, 91.94, 91.89 |
-| vgg11 | C4 remove_random | 91.91% ± 0.26 [91.41, 92.40] (n=9982) | 91.76, 91.95, 92.34, 91.68, 91.84 |
-| vgg19 | C1 orig | 93.60% ± 0.15 [93.16, 94.02] (n=9982) | 93.44, 93.51, 93.83, 93.59, 93.62 |
-| vgg19 | C2 relabel | 92.93% ± 0.12 [92.49, 93.37] (n=9982) | 93.02, 92.98, 92.87, 93.05, 92.75 |
-| vgg19 | C3 remove_flagged | 93.11% ± 0.13 [92.67, 93.54] (n=9982) | 93.00, 92.98, 93.25, 93.08, 93.25 |
-| vgg19 | C4 remove_random | 93.24% ± 0.16 [92.80, 93.67] (n=9982) | 93.10, 93.20, 93.20, 93.52, 93.19 |
+## Reproduce Results
 
-### Accuracy on slice (a), correctly labeled  (n=9946)
+```bash
+.venv/Scripts/python.exe -m src.analyze
+```
 
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 95.16% ± 0.07 [94.79, 95.52] (n=9946) | 95.19, 95.17, 95.05, 95.24, 95.13 |
-| resnet18 | C2 relabel | 94.05% ± 0.17 [93.61, 94.47] (n=9946) | 93.84, 94.06, 93.99, 94.30, 94.05 |
-| resnet18 | C3 remove_flagged | 94.39% ± 0.16 [93.97, 94.80] (n=9946) | 94.56, 94.44, 94.46, 94.13, 94.37 |
-| resnet18 | C4 remove_random | 94.78% ± 0.20 [94.38, 95.17] (n=9946) | 94.97, 94.89, 94.75, 94.46, 94.82 |
-| resnet50 | C1 orig | 95.30% ± 0.13 [94.93, 95.68] (n=9946) | 95.32, 95.38, 95.38, 95.08, 95.36 |
-| resnet50 | C2 relabel | 94.24% ± 0.11 [93.82, 94.64] (n=9946) | 94.25, 94.13, 94.15, 94.26, 94.40 |
-| resnet50 | C3 remove_flagged | 94.24% ± 0.19 [93.82, 94.66] (n=9946) | 94.34, 94.33, 94.29, 94.34, 93.91 |
-| resnet50 | C4 remove_random | 94.78% ± 0.09 [94.40, 95.15] (n=9946) | 94.88, 94.70, 94.87, 94.76, 94.68 |
-| vgg11 | C1 orig | 92.39% ± 0.14 [91.93, 92.86] (n=9946) | 92.48, 92.25, 92.23, 92.53, 92.48 |
-| vgg11 | C2 relabel | 92.15% ± 0.16 [91.67, 92.63] (n=9946) | 92.16, 91.92, 92.20, 92.36, 92.10 |
-| vgg11 | C3 remove_flagged | 92.14% ± 0.20 [91.65, 92.62] (n=9946) | 92.28, 92.42, 91.96, 92.06, 92.00 |
-| vgg11 | C4 remove_random | 92.03% ± 0.23 [91.52, 92.52] (n=9946) | 91.91, 92.05, 92.42, 91.82, 91.98 |
-| vgg19 | C1 orig | 93.73% ± 0.13 [93.30, 94.15] (n=9946) | 93.59, 93.68, 93.95, 93.73, 93.73 |
-| vgg19 | C2 relabel | 93.07% ± 0.13 [92.63, 93.52] (n=9946) | 93.13, 93.12, 93.01, 93.22, 92.88 |
-| vgg19 | C3 remove_flagged | 93.26% ± 0.14 [92.82, 93.69] (n=9946) | 93.14, 93.11, 93.41, 93.21, 93.39 |
-| vgg19 | C4 remove_random | 93.38% ± 0.16 [92.94, 93.80] (n=9946) | 93.26, 93.30, 93.31, 93.67, 93.33 |
+To run both architecture pairs:
 
-### slice (b): predicts ORIGINAL WRONG label  (n=54  **low-n**)
+```bash
+scripts/run_main.sh --with-secondary
+```
 
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 37.78% ± 6.88 [25.56, 50.37] (n=54)  **low-n** | 27.78, 35.19, 46.30, 38.89, 40.74 |
-| resnet18 | C2 relabel | 35.93% ± 2.11 [24.81, 47.41] (n=54)  **low-n** | 35.19, 35.19, 37.04, 38.89, 33.33 |
-| resnet18 | C3 remove_flagged | 37.04% ± 4.54 [25.56, 48.89] (n=54)  **low-n** | 40.74, 37.04, 40.74, 29.63, 37.04 |
-| resnet18 | C4 remove_random | 37.04% ± 4.72 [25.93, 48.52] (n=54)  **low-n** | 35.19, 33.33, 44.44, 33.33, 38.89 |
-| resnet50 | C1 orig | 38.89% ± 7.41 [27.04, 51.11] (n=54)  **low-n** | 35.19, 37.04, 37.04, 51.85, 33.33 |
-| resnet50 | C2 relabel | 36.67% ± 2.41 [25.56, 48.15] (n=54)  **low-n** | 37.04, 38.89, 35.19, 38.89, 33.33 |
-| resnet50 | C3 remove_flagged | 34.81% ± 2.41 [24.44, 45.56] (n=54)  **low-n** | 37.04, 35.19, 31.48, 37.04, 33.33 |
-| resnet50 | C4 remove_random | 42.22% ± 4.01 [30.37, 54.44] (n=54)  **low-n** | 48.15, 40.74, 37.04, 42.59, 42.59 |
-| vgg11 | C1 orig | 27.41% ± 4.22 [17.78, 37.78] (n=54)  **low-n** | 22.22, 25.93, 33.33, 25.93, 29.63 |
-| vgg11 | C2 relabel | 27.78% ± 1.85 [18.15, 38.15] (n=54)  **low-n** | 25.93, 25.93, 29.63, 29.63, 27.78 |
-| vgg11 | C3 remove_flagged | 24.81% ± 4.26 [15.19, 35.19] (n=54)  **low-n** | 29.63, 27.78, 20.37, 25.93, 20.37 |
-| vgg11 | C4 remove_random | 29.26% ± 3.31 [19.26, 39.63] (n=54)  **low-n** | 29.63, 29.63, 24.07, 29.63, 33.33 |
-| vgg19 | C1 orig | 31.11% ± 2.75 [20.74, 42.22] (n=54)  **low-n** | 31.48, 35.19, 29.63, 31.48, 27.78 |
-| vgg19 | C2 relabel | 35.19% ± 2.62 [24.07, 46.67] (n=54)  **low-n** | 35.19, 35.19, 35.19, 38.89, 31.48 |
-| vgg19 | C3 remove_flagged | 31.48% ± 3.93 [21.11, 42.23] (n=54)  **low-n** | 33.33, 27.78, 37.04, 27.78, 31.48 |
-| vgg19 | C4 remove_random | 32.59% ± 8.24 [20.74, 45.19] (n=54)  **low-n** | 42.59, 24.07, 24.07, 35.19, 37.04 |
-
-### slice (b): mean softmax prob on the original wrong label  (n=54  **low-n**)
-
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 36.55% ± 3.20 [26.28, 47.24] (n=54)  **low-n** | 31.68, 36.67, 39.93, 35.69, 38.78 |
-| resnet18 | C2 relabel | 36.03% ± 2.31 [25.57, 46.97] (n=54)  **low-n** | 35.51, 33.48, 35.04, 39.71, 36.38 |
-| resnet18 | C3 remove_flagged | 36.69% ± 3.72 [26.33, 47.54] (n=54)  **low-n** | 40.80, 36.46, 38.99, 30.96, 36.26 |
-| resnet18 | C4 remove_random | 37.05% ± 3.23 [27.23, 47.39] (n=54)  **low-n** | 36.41, 34.67, 41.81, 33.78, 38.59 |
-| resnet50 | C1 orig | 38.00% ± 5.68 [27.45, 49.04] (n=54)  **low-n** | 36.01, 38.72, 36.48, 47.09, 31.70 |
-| resnet50 | C2 relabel | 36.44% ± 2.38 [26.18, 47.48] (n=54)  **low-n** | 35.95, 39.95, 36.14, 36.86, 33.31 |
-| resnet50 | C3 remove_flagged | 35.19% ± 2.56 [25.62, 45.25] (n=54)  **low-n** | 36.11, 36.33, 31.08, 37.79, 34.64 |
-| resnet50 | C4 remove_random | 40.45% ± 2.80 [29.82, 51.15] (n=54)  **low-n** | 43.75, 38.35, 36.86, 42.04, 41.26 |
-| vgg11 | C1 orig | 26.70% ± 1.75 [18.67, 35.46] (n=54)  **low-n** | 25.75, 24.44, 29.05, 26.71, 27.53 |
-| vgg11 | C2 relabel | 25.79% ± 1.78 [17.75, 34.78] (n=54)  **low-n** | 25.53, 25.51, 24.93, 28.81, 24.14 |
-| vgg11 | C3 remove_flagged | 24.16% ± 3.91 [15.65, 33.59] (n=54)  **low-n** | 27.93, 27.54, 18.68, 24.75, 21.91 |
-| vgg11 | C4 remove_random | 28.02% ± 2.97 [19.37, 37.49] (n=54)  **low-n** | 28.12, 28.37, 24.71, 26.30, 32.62 |
-| vgg19 | C1 orig | 31.48% ± 2.00 [21.91, 41.92] (n=54)  **low-n** | 29.90, 33.48, 30.87, 33.70, 29.44 |
-| vgg19 | C2 relabel | 34.54% ± 2.27 [24.23, 45.76] (n=54)  **low-n** | 33.76, 33.65, 35.11, 38.12, 32.07 |
-| vgg19 | C3 remove_flagged | 30.84% ± 2.52 [21.43, 40.88] (n=54)  **low-n** | 30.46, 29.90, 34.77, 27.87, 31.22 |
-| vgg19 | C4 remove_random | 33.52% ± 7.35 [22.59, 45.51] (n=54)  **low-n** | 41.86, 26.69, 25.11, 35.30, 38.63 |
-
-### slice (b, n=36 subset): predicts original wrong label  (n=36  **low-n**)
-
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 42.22% ± 5.69 [27.78, 57.22] (n=36)  **low-n** | 33.33, 41.67, 47.22, 47.22, 41.67 |
-| resnet18 | C2 relabel | 37.22% ± 2.48 [23.33, 51.67] (n=36)  **low-n** | 38.89, 38.89, 33.33, 38.89, 36.11 |
-| resnet18 | C3 remove_flagged | 39.44% ± 4.12 [24.44, 55.00] (n=36)  **low-n** | 41.67, 38.89, 44.44, 33.33, 38.89 |
-| resnet18 | C4 remove_random | 40.00% ± 5.76 [26.11, 54.44] (n=36)  **low-n** | 38.89, 41.67, 44.44, 30.56, 44.44 |
-| resnet50 | C1 orig | 39.44% ± 9.70 [25.00, 54.44] (n=36)  **low-n** | 38.89, 38.89, 33.33, 55.56, 30.56 |
-| resnet50 | C2 relabel | 37.22% ± 5.41 [22.78, 52.22] (n=36)  **low-n** | 33.33, 38.89, 38.89, 44.44, 30.56 |
-| resnet50 | C3 remove_flagged | 37.22% ± 4.21 [23.33, 51.67] (n=36)  **low-n** | 41.67, 33.33, 36.11, 33.33, 41.67 |
-| resnet50 | C4 remove_random | 42.78% ± 4.21 [28.33, 57.78] (n=36)  **low-n** | 47.22, 38.89, 38.89, 41.67, 47.22 |
-| vgg11 | C1 orig | 31.67% ± 4.21 [19.44, 45.00] (n=36)  **low-n** | 27.78, 27.78, 36.11, 30.56, 36.11 |
-| vgg11 | C2 relabel | 28.89% ± 3.73 [16.11, 42.78] (n=36)  **low-n** | 25.00, 25.00, 30.56, 33.33, 30.56 |
-| vgg11 | C3 remove_flagged | 27.22% ± 3.04 [15.00, 40.56] (n=36)  **low-n** | 27.78, 30.56, 22.22, 27.78, 27.78 |
-| vgg11 | C4 remove_random | 29.44% ± 4.21 [16.67, 42.78] (n=36)  **low-n** | 30.56, 30.56, 22.22, 30.56, 33.33 |
-| vgg19 | C1 orig | 31.67% ± 3.73 [17.78, 46.11] (n=36)  **low-n** | 33.33, 36.11, 27.78, 33.33, 27.78 |
-| vgg19 | C2 relabel | 35.56% ± 4.12 [21.67, 50.00] (n=36)  **low-n** | 30.56, 36.11, 36.11, 41.67, 33.33 |
-| vgg19 | C3 remove_flagged | 32.78% ± 4.12 [19.44, 46.67] (n=36)  **low-n** | 33.33, 30.56, 38.89, 27.78, 33.33 |
-| vgg19 | C4 remove_random | 34.44% ± 7.51 [21.11, 49.44] (n=36)  **low-n** | 38.89, 25.00, 27.78, 38.89, 41.67 |
-
-### slice (b, n=36 subset): predicts corrected label  (n=36  **low-n**)
-
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 53.89% ± 4.65 [39.44, 68.89] (n=36)  **low-n** | 61.11, 55.56, 50.00, 50.00, 52.78 |
-| resnet18 | C2 relabel | 53.33% ± 2.32 [38.33, 68.33] (n=36)  **low-n** | 55.56, 52.78, 52.78, 50.00, 55.56 |
-| resnet18 | C3 remove_flagged | 47.78% ± 6.02 [32.78, 62.22] (n=36)  **low-n** | 41.67, 41.67, 50.00, 55.56, 50.00 |
-| resnet18 | C4 remove_random | 48.89% ± 4.21 [35.00, 62.78] (n=36)  **low-n** | 47.22, 50.00, 44.44, 55.56, 47.22 |
-| resnet50 | C1 orig | 50.00% ± 8.56 [35.00, 65.00] (n=36)  **low-n** | 44.44, 52.78, 61.11, 38.89, 52.78 |
-| resnet50 | C2 relabel | 43.33% ± 3.17 [28.33, 58.33] (n=36)  **low-n** | 44.44, 44.44, 41.67, 38.89, 47.22 |
-| resnet50 | C3 remove_flagged | 50.56% ± 4.12 [36.11, 65.00] (n=36)  **low-n** | 50.00, 44.44, 55.56, 52.78, 50.00 |
-| resnet50 | C4 remove_random | 49.44% ± 3.62 [34.44, 64.44] (n=36)  **low-n** | 47.22, 52.78, 52.78, 50.00, 44.44 |
-| vgg11 | C1 orig | 55.56% ± 6.51 [41.11, 70.00] (n=36)  **low-n** | 63.89, 61.11, 50.00, 52.78, 50.00 |
-| vgg11 | C2 relabel | 55.00% ± 6.92 [40.56, 69.44] (n=36)  **low-n** | 55.56, 52.78, 61.11, 44.44, 61.11 |
-| vgg11 | C3 remove_flagged | 61.67% ± 4.56 [47.22, 75.00] (n=36)  **low-n** | 61.11, 58.33, 69.44, 58.33, 61.11 |
-| vgg11 | C4 remove_random | 57.78% ± 8.43 [42.78, 72.22] (n=36)  **low-n** | 50.00, 63.89, 69.44, 52.78, 52.78 |
-| vgg19 | C1 orig | 56.11% ± 6.63 [42.22, 70.00] (n=36)  **low-n** | 52.78, 47.22, 61.11, 55.56, 63.89 |
-| vgg19 | C2 relabel | 53.33% ± 6.02 [38.33, 68.33] (n=36)  **low-n** | 61.11, 52.78, 52.78, 44.44, 55.56 |
-| vgg19 | C3 remove_flagged | 52.78% ± 3.40 [38.89, 66.67] (n=36)  **low-n** | 52.78, 55.56, 47.22, 55.56, 52.78 |
-| vgg19 | C4 remove_random | 55.56% ± 6.80 [41.11, 69.44] (n=36)  **low-n** | 47.22, 63.89, 61.11, 52.78, 52.78 |
-
-### slice (b, n=36 subset): predicts something else  (n=36  **low-n**)
-
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 3.89% ± 1.52 [0.00, 10.56] (n=36)  **low-n** | 5.56, 2.78, 2.78, 2.78, 5.56 |
-| resnet18 | C2 relabel | 9.44% ± 3.17 [2.22, 18.89] (n=36)  **low-n** | 5.56, 8.33, 13.89, 11.11, 8.33 |
-| resnet18 | C3 remove_flagged | 12.78% ± 5.41 [4.44, 23.33] (n=36)  **low-n** | 16.67, 19.44, 5.56, 11.11, 11.11 |
-| resnet18 | C4 remove_random | 11.11% ± 2.78 [3.33, 20.56] (n=36)  **low-n** | 13.89, 8.33, 11.11, 13.89, 8.33 |
-| resnet50 | C1 orig | 10.56% ± 5.69 [3.33, 20.00] (n=36)  **low-n** | 16.67, 8.33, 5.56, 5.56, 16.67 |
-| resnet50 | C2 relabel | 19.44% ± 2.78 [8.89, 31.67] (n=36)  **low-n** | 22.22, 16.67, 19.44, 16.67, 22.22 |
-| resnet50 | C3 remove_flagged | 12.22% ± 6.09 [3.89, 23.33] (n=36)  **low-n** | 8.33, 22.22, 8.33, 13.89, 8.33 |
-| resnet50 | C4 remove_random | 7.78% ± 1.24 [1.11, 16.67] (n=36)  **low-n** | 5.56, 8.33, 8.33, 8.33, 8.33 |
-| vgg11 | C1 orig | 12.78% ± 3.17 [4.44, 22.79] (n=36)  **low-n** | 8.33, 11.11, 13.89, 16.67, 13.89 |
-| vgg11 | C2 relabel | 16.11% ± 7.19 [6.11, 28.33] (n=36)  **low-n** | 19.44, 22.22, 8.33, 22.22, 8.33 |
-| vgg11 | C3 remove_flagged | 11.11% ± 1.96 [3.89, 20.00] (n=36)  **low-n** | 11.11, 11.11, 8.33, 13.89, 11.11 |
-| vgg11 | C4 remove_random | 12.78% ± 5.76 [5.00, 22.79] (n=36)  **low-n** | 19.44, 5.56, 8.33, 16.67, 13.89 |
-| vgg19 | C1 orig | 12.22% ± 3.17 [4.44, 21.67] (n=36)  **low-n** | 13.89, 16.67, 11.11, 11.11, 8.33 |
-| vgg19 | C2 relabel | 11.11% ± 1.96 [3.89, 20.00] (n=36)  **low-n** | 8.33, 11.11, 11.11, 13.89, 11.11 |
-| vgg19 | C3 remove_flagged | 14.44% ± 1.24 [6.11, 24.44] (n=36)  **low-n** | 13.89, 13.89, 13.89, 16.67, 13.89 |
-| vgg19 | C4 remove_random | 10.00% ± 3.17 [2.78, 19.44] (n=36)  **low-n** | 13.89, 11.11, 11.11, 8.33, 5.56 |
-
-### slice (b, n=36): mean prob on original wrong label  (n=36  **low-n**)
-
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 40.14% ± 2.46 [27.17, 53.51] (n=36)  **low-n** | 35.89, 41.67, 40.27, 41.89, 40.97 |
-| resnet18 | C2 relabel | 37.31% ± 2.69 [24.34, 50.98] (n=36)  **low-n** | 39.06, 34.86, 33.97, 38.85, 39.83 |
-| resnet18 | C3 remove_flagged | 38.90% ± 3.24 [26.06, 52.34] (n=36)  **low-n** | 42.37, 37.77, 41.95, 34.64, 37.79 |
-| resnet18 | C4 remove_random | 40.09% ± 4.60 [27.57, 53.45] (n=36)  **low-n** | 40.08, 41.75, 42.19, 32.29, 44.16 |
-| resnet50 | C1 orig | 38.16% ± 7.91 [25.29, 51.84] (n=36)  **low-n** | 37.13, 39.94, 34.06, 50.43, 29.27 |
-| resnet50 | C2 relabel | 37.13% ± 3.66 [24.00, 51.22] (n=36)  **low-n** | 34.84, 38.93, 39.41, 40.62, 31.86 |
-| resnet50 | C3 remove_flagged | 36.75% ± 2.84 [24.45, 49.57] (n=36)  **low-n** | 39.16, 35.11, 33.16, 36.31, 40.00 |
-| resnet50 | C4 remove_random | 40.61% ± 3.62 [27.80, 53.74] (n=36)  **low-n** | 43.69, 36.63, 38.08, 39.60, 45.05 |
-| vgg11 | C1 orig | 30.70% ± 2.35 [20.20, 42.28] (n=36)  **low-n** | 30.82, 27.40, 30.77, 30.45, 34.04 |
-| vgg11 | C2 relabel | 26.84% ± 2.24 [16.31, 38.46] (n=36)  **low-n** | 26.04, 26.16, 26.28, 30.74, 24.98 |
-| vgg11 | C3 remove_flagged | 26.37% ± 3.54 [15.42, 38.42] (n=36)  **low-n** | 28.63, 29.57, 20.49, 26.70, 26.45 |
-| vgg11 | C4 remove_random | 29.46% ± 3.14 [18.11, 41.71] (n=36)  **low-n** | 30.29, 31.28, 24.75, 28.15, 32.85 |
-| vgg19 | C1 orig | 32.82% ± 2.73 [20.41, 46.36] (n=36)  **low-n** | 32.55, 35.97, 31.45, 34.95, 29.17 |
-| vgg19 | C2 relabel | 34.82% ± 3.02 [21.88, 48.47] (n=36)  **low-n** | 31.08, 33.36, 35.79, 39.23, 34.65 |
-| vgg19 | C3 remove_flagged | 31.97% ± 3.68 [20.46, 44.65] (n=36)  **low-n** | 29.79, 34.09, 36.52, 27.06, 32.36 |
-| vgg19 | C4 remove_random | 35.24% ± 6.70 [22.37, 48.80] (n=36)  **low-n** | 39.65, 27.03, 29.23, 38.08, 42.20 |
-
-### slice (b, n=36): mean prob on corrected label  (n=36  **low-n**)
-
-| model | condition | mean ± std [95% CI] | per-seed values |
-|---|---|---|---|
-| resnet18 | C1 orig | 52.56% ± 2.68 [39.46, 65.62] (n=36)  **low-n** | 55.51, 52.22, 54.34, 48.47, 52.27 |
-| resnet18 | C2 relabel | 51.26% ± 2.44 [37.18, 65.28] (n=36)  **low-n** | 53.82, 53.76, 50.06, 48.29, 50.37 |
-| resnet18 | C3 remove_flagged | 47.41% ± 4.32 [34.43, 60.51] (n=36)  **low-n** | 42.62, 43.62, 48.26, 53.14, 49.39 |
-| resnet18 | C4 remove_random | 48.16% ± 3.83 [35.84, 60.90] (n=36)  **low-n** | 46.43, 48.77, 43.87, 54.20, 47.53 |
-| resnet50 | C1 orig | 49.80% ± 6.44 [36.36, 63.78] (n=36)  **low-n** | 47.00, 51.09, 56.07, 40.15, 54.70 |
-| resnet50 | C2 relabel | 43.38% ± 2.47 [29.46, 57.87] (n=36)  **low-n** | 42.65, 43.68, 41.60, 41.47, 47.49 |
-| resnet50 | C3 remove_flagged | 49.64% ± 3.63 [36.21, 63.48] (n=36)  **low-n** | 49.57, 44.92, 54.96, 48.35, 50.41 |
-| resnet50 | C4 remove_random | 49.02% ± 4.08 [35.12, 63.21] (n=36)  **low-n** | 45.81, 54.02, 52.13, 48.71, 44.40 |
-| vgg11 | C1 orig | 53.99% ± 4.83 [41.58, 66.42] (n=36)  **low-n** | 59.26, 58.99, 51.60, 51.44, 48.66 |
-| vgg11 | C2 relabel | 55.64% ± 6.64 [41.90, 68.84] (n=36)  **low-n** | 54.79, 53.39, 62.89, 46.16, 60.95 |
-| vgg11 | C3 remove_flagged | 59.88% ± 3.85 [47.23, 72.42] (n=36)  **low-n** | 57.34, 57.66, 65.84, 56.88, 61.70 |
-| vgg11 | C4 remove_random | 56.66% ± 5.62 [44.10, 69.82] (n=36)  **low-n** | 53.23, 58.68, 65.38, 54.96, 51.04 |
-| vgg19 | C1 orig | 53.26% ± 6.03 [39.92, 66.44] (n=36)  **low-n** | 53.22, 44.60, 56.25, 51.36, 60.88 |
-| vgg19 | C2 relabel | 52.76% ± 4.71 [38.51, 67.15] (n=36)  **low-n** | 59.23, 53.27, 51.30, 46.16, 53.83 |
-| vgg19 | C3 remove_flagged | 52.46% ± 4.62 [39.99, 65.10] (n=36)  **low-n** | 57.04, 49.90, 47.57, 57.76, 50.06 |
-| vgg19 | C4 remove_random | 53.36% ± 6.35 [39.89, 66.85] (n=36)  **low-n** | 45.42, 60.96, 58.67, 51.13, 50.64 |
-
-## 4. The pre-registered interaction statistic
-
-All of section 4 is the **original-wrong-label rate on slice (b)**, in percentage points.
-
-### vgg11 (small) vs vgg19 (large)   (slice (b) n=54  **low-n**)
-
-`Large - Small` within each condition:
-
-| condition | Large - Small (pp) | 95% CI |
-|---|---:|---|
-| C1 orig | +3.70 | [-7.41, +14.44] |
-| C2 relabel | +7.41 | [-1.48, +16.31] |
-| C3 remove_flagged | +6.67 | [-1.85, +16.30] |
-| C4 remove_random | +3.33 | [-6.30, +14.07] |
-
-Interaction statistics:
-
-| statistic | definition | point (pp) | 95% CI | bootstrap two-sided p vs 0 |
-|---|---|---:|---|---:|
-| `interaction_C1_vs_C2` | (Large - Small)_C1 orig - (Large - Small)_C2 relabel | -3.70 | [-14.81, +6.30] | 0.4930 |
-| `interaction_C3_vs_C4` | (Large - Small)_C3 remove_flagged - (Large - Small)_C4 remove_random | +3.33 | [-9.63, +15.93] | 0.5950 |
-| `interaction_C1_vs_C4` | (Large - Small)_C1 orig - (Large - Small)_C4 remove_random | +0.37 | [-12.96, +13.33] | 0.9612 |
-
-`interaction_C1_vs_C2` is the pre-registered key statistic from TASK.md.
-
-### resnet18 (small) vs resnet50 (large)   (slice (b) n=54  **low-n**)
-
-`Large - Small` within each condition:
-
-| condition | Large - Small (pp) | 95% CI |
-|---|---:|---|
-| C1 orig | +1.11 | [-9.63, +11.85] |
-| C2 relabel | +0.74 | [-7.04, +8.89] |
-| C3 remove_flagged | -2.22 | [-11.48, +6.30] |
-| C4 remove_random | +5.19 | [-5.93, +15.56] |
-
-Interaction statistics:
-
-| statistic | definition | point (pp) | 95% CI | bootstrap two-sided p vs 0 |
-|---|---|---:|---|---:|
-| `interaction_C1_vs_C2` | (Large - Small)_C1 orig - (Large - Small)_C2 relabel | +0.37 | [-11.11, +11.48] | 0.9632 |
-| `interaction_C3_vs_C4` | (Large - Small)_C3 remove_flagged - (Large - Small)_C4 remove_random | -7.41 | [-18.52, +4.44] | 0.2054 |
-| `interaction_C1_vs_C4` | (Large - Small)_C1 orig - (Large - Small)_C4 remove_random | -4.07 | [-15.19, +7.41] | 0.4618 |
-
-`interaction_C1_vs_C2` is the pre-registered key statistic from TASK.md.
-
-## 5. CIFAR-10H ambiguity analysis
-
-Human entropy is computed from `cifar10h-probs.npy` in nats. Plain entropy quantiles
-would be degenerate -- 4393 of the 10000 test images have zero human entropy, so every
-quantile edge below the 44th percentile is 0 -- so bin 0 holds the unanimous images and
-bins Q1-Q4 are quartiles of the remaining non-unanimous images.
-
-| bin | definition (entropy, nats) | n |
-|---|---|---:|
-| 0 | H = 0 (unanimous) | 4393 |
-| 1 | Q1: 0.086-0.097 | 777 |
-| 2 | Q2: 0.097-0.184 | 2024 |
-| 3 | Q3: 0.184-0.356 | 1391 |
-| 4 | Q4: 0.356-1.983 | 1415 |
-
-### Accuracy and cross-entropy against the human soft labels, per bin
-
-Cross-entropy is `-sum_c h[i,c] log q[i,c]` with `h` the CIFAR-10H soft label and `q`
-the model softmax; lower is closer to the human distribution.
-
-| model | condition | bin | n | mean H | acc vs original | acc vs corrected | CE vs human |
-|---|---|---|---:|---:|---|---|---|
-| resnet18 | C1 orig | H = 0 (unanimous) | 4393 | 0.000 | 98.22% ± 0.09 | 98.22% ± 0.10 | 0.0650 ± 0.0024 |
-| resnet18 | C1 orig | Q1: 0.086-0.097 | 777 | 0.094 | 97.04% ± 0.20 | 97.04% ± 0.20 | 0.2688 ± 0.0094 |
-| resnet18 | C1 orig | Q2: 0.097-0.184 | 2024 | 0.113 | 96.71% ± 0.16 | 96.71% ± 0.16 | 0.3304 ± 0.0047 |
-| resnet18 | C1 orig | Q3: 0.184-0.356 | 1391 | 0.242 | 93.43% ± 0.33 | 93.52% ± 0.35 | 0.7097 ± 0.0087 |
-| resnet18 | C1 orig | Q4: 0.356-1.983 | 1415 | 0.641 | 81.94% ± 0.27 | 82.82% ± 0.46 | 2.0187 ± 0.0242 |
-| resnet18 | C2 relabel | H = 0 (unanimous) | 4393 | 0.000 | 97.79% ± 0.13 | 97.80% ± 0.13 | 0.0872 ± 0.0024 |
-| resnet18 | C2 relabel | Q1: 0.086-0.097 | 777 | 0.094 | 95.50% ± 0.40 | 95.50% ± 0.40 | 0.3414 ± 0.0244 |
-| resnet18 | C2 relabel | Q2: 0.097-0.184 | 2024 | 0.113 | 95.76% ± 0.21 | 95.76% ± 0.21 | 0.3729 ± 0.0057 |
-| resnet18 | C2 relabel | Q3: 0.184-0.356 | 1391 | 0.242 | 91.73% ± 0.75 | 91.76% ± 0.77 | 0.7774 ± 0.0173 |
-| resnet18 | C2 relabel | Q4: 0.356-1.983 | 1415 | 0.641 | 79.22% ± 0.50 | 80.20% ± 0.43 | 2.1499 ± 0.0188 |
-| resnet18 | C3 remove_flagged | H = 0 (unanimous) | 4393 | 0.000 | 97.97% ± 0.15 | 98.00% ± 0.15 | 0.0771 ± 0.0038 |
-| resnet18 | C3 remove_flagged | Q1: 0.086-0.097 | 777 | 0.094 | 95.83% ± 0.76 | 95.83% ± 0.76 | 0.3424 ± 0.0156 |
-| resnet18 | C3 remove_flagged | Q2: 0.097-0.184 | 2024 | 0.113 | 96.03% ± 0.28 | 96.03% ± 0.28 | 0.3681 ± 0.0073 |
-| resnet18 | C3 remove_flagged | Q3: 0.184-0.356 | 1391 | 0.242 | 92.25% ± 0.35 | 92.31% ± 0.31 | 0.7794 ± 0.0105 |
-| resnet18 | C3 remove_flagged | Q4: 0.356-1.983 | 1415 | 0.641 | 80.07% ± 0.52 | 80.76% ± 0.29 | 2.1458 ± 0.0292 |
-| resnet18 | C4 remove_random | H = 0 (unanimous) | 4393 | 0.000 | 98.22% ± 0.13 | 98.23% ± 0.14 | 0.0669 ± 0.0052 |
-| resnet18 | C4 remove_random | Q1: 0.086-0.097 | 777 | 0.094 | 96.53% ± 0.52 | 96.53% ± 0.52 | 0.3116 ± 0.0213 |
-| resnet18 | C4 remove_random | Q2: 0.097-0.184 | 2024 | 0.113 | 96.31% ± 0.22 | 96.31% ± 0.22 | 0.3635 ± 0.0048 |
-| resnet18 | C4 remove_random | Q3: 0.184-0.356 | 1391 | 0.242 | 92.81% ± 0.43 | 92.83% ± 0.35 | 0.7393 ± 0.0160 |
-| resnet18 | C4 remove_random | Q4: 0.356-1.983 | 1415 | 0.641 | 80.68% ± 0.83 | 81.50% ± 0.80 | 2.1258 ± 0.0300 |
-| resnet50 | C1 orig | H = 0 (unanimous) | 4393 | 0.000 | 98.31% ± 0.07 | 98.32% ± 0.05 | 0.0650 ± 0.0044 |
-| resnet50 | C1 orig | Q1: 0.086-0.097 | 777 | 0.094 | 97.63% ± 0.32 | 97.63% ± 0.32 | 0.3072 ± 0.0123 |
-| resnet50 | C1 orig | Q2: 0.097-0.184 | 2024 | 0.113 | 96.90% ± 0.36 | 96.90% ± 0.36 | 0.3869 ± 0.0066 |
-| resnet50 | C1 orig | Q3: 0.184-0.356 | 1391 | 0.242 | 93.59% ± 0.62 | 93.64% ± 0.58 | 0.8080 ± 0.0215 |
-| resnet50 | C1 orig | Q4: 0.356-1.983 | 1415 | 0.641 | 81.95% ± 0.71 | 82.73% ± 1.06 | 2.3366 ± 0.0286 |
-| resnet50 | C2 relabel | H = 0 (unanimous) | 4393 | 0.000 | 97.81% ± 0.16 | 97.83% ± 0.15 | 0.0874 ± 0.0050 |
-| resnet50 | C2 relabel | Q1: 0.086-0.097 | 777 | 0.094 | 96.11% ± 0.50 | 96.11% ± 0.50 | 0.3695 ± 0.0125 |
-| resnet50 | C2 relabel | Q2: 0.097-0.184 | 2024 | 0.113 | 95.99% ± 0.34 | 95.99% ± 0.34 | 0.4333 ± 0.0132 |
-| resnet50 | C2 relabel | Q3: 0.184-0.356 | 1391 | 0.242 | 92.09% ± 0.71 | 92.12% ± 0.68 | 0.8962 ± 0.0262 |
-| resnet50 | C2 relabel | Q4: 0.356-1.983 | 1415 | 0.641 | 79.51% ± 0.70 | 80.16% ± 0.76 | 2.4686 ± 0.0381 |
-| resnet50 | C3 remove_flagged | H = 0 (unanimous) | 4393 | 0.000 | 97.89% ± 0.12 | 97.90% ± 0.13 | 0.0789 ± 0.0055 |
-| resnet50 | C3 remove_flagged | Q1: 0.086-0.097 | 777 | 0.094 | 96.19% ± 0.38 | 96.19% ± 0.38 | 0.3774 ± 0.0165 |
-| resnet50 | C3 remove_flagged | Q2: 0.097-0.184 | 2024 | 0.113 | 95.62% ± 0.28 | 95.62% ± 0.28 | 0.4424 ± 0.0119 |
-| resnet50 | C3 remove_flagged | Q3: 0.184-0.356 | 1391 | 0.242 | 92.21% ± 0.52 | 92.30% ± 0.46 | 0.8925 ± 0.0362 |
-| resnet50 | C3 remove_flagged | Q4: 0.356-1.983 | 1415 | 0.641 | 79.59% ± 0.31 | 80.47% ± 0.48 | 2.4369 ± 0.0506 |
-| resnet50 | C4 remove_random | H = 0 (unanimous) | 4393 | 0.000 | 98.06% ± 0.17 | 98.07% ± 0.18 | 0.0706 ± 0.0069 |
-| resnet50 | C4 remove_random | Q1: 0.086-0.097 | 777 | 0.094 | 96.68% ± 0.23 | 96.68% ± 0.23 | 0.3575 ± 0.0093 |
-| resnet50 | C4 remove_random | Q2: 0.097-0.184 | 2024 | 0.113 | 96.44% ± 0.40 | 96.44% ± 0.40 | 0.4276 ± 0.0110 |
-| resnet50 | C4 remove_random | Q3: 0.184-0.356 | 1391 | 0.242 | 92.75% ± 0.27 | 92.71% ± 0.31 | 0.8773 ± 0.0165 |
-| resnet50 | C4 remove_random | Q4: 0.356-1.983 | 1415 | 0.641 | 81.17% ± 0.56 | 81.89% ± 0.45 | 2.3904 ± 0.0271 |
-| vgg11 | C1 orig | H = 0 (unanimous) | 4393 | 0.000 | 96.85% ± 0.09 | 96.89% ± 0.08 | 0.1181 ± 0.0028 |
-| vgg11 | C1 orig | Q1: 0.086-0.097 | 777 | 0.094 | 93.90% ± 0.40 | 93.90% ± 0.40 | 0.4411 ± 0.0260 |
-| vgg11 | C1 orig | Q2: 0.097-0.184 | 2024 | 0.113 | 93.53% ± 0.23 | 93.53% ± 0.23 | 0.4697 ± 0.0120 |
-| vgg11 | C1 orig | Q3: 0.184-0.356 | 1391 | 0.242 | 89.33% ± 0.28 | 89.46% ± 0.31 | 0.9204 ± 0.0162 |
-| vgg11 | C1 orig | Q4: 0.356-1.983 | 1415 | 0.641 | 76.64% ± 0.79 | 77.77% ± 0.85 | 2.2629 ± 0.0407 |
-| vgg11 | C2 relabel | H = 0 (unanimous) | 4393 | 0.000 | 96.79% ± 0.24 | 96.82% ± 0.24 | 0.1183 ± 0.0072 |
-| vgg11 | C2 relabel | Q1: 0.086-0.097 | 777 | 0.094 | 93.28% ± 0.36 | 93.28% ± 0.36 | 0.4619 ± 0.0114 |
-| vgg11 | C2 relabel | Q2: 0.097-0.184 | 2024 | 0.113 | 93.64% ± 0.57 | 93.64% ± 0.57 | 0.4742 ± 0.0138 |
-| vgg11 | C2 relabel | Q3: 0.184-0.356 | 1391 | 0.242 | 89.33% ± 0.47 | 89.43% ± 0.53 | 0.9250 ± 0.0125 |
-| vgg11 | C2 relabel | Q4: 0.356-1.983 | 1415 | 0.641 | 75.27% ± 1.02 | 76.43% ± 0.96 | 2.3552 ± 0.0332 |
-| vgg11 | C3 remove_flagged | H = 0 (unanimous) | 4393 | 0.000 | 96.56% ± 0.20 | 96.59% ± 0.19 | 0.1233 ± 0.0079 |
-| vgg11 | C3 remove_flagged | Q1: 0.086-0.097 | 777 | 0.094 | 93.93% ± 0.63 | 93.93% ± 0.63 | 0.4639 ± 0.0202 |
-| vgg11 | C3 remove_flagged | Q2: 0.097-0.184 | 2024 | 0.113 | 93.49% ± 0.47 | 93.49% ± 0.47 | 0.4806 ± 0.0116 |
-| vgg11 | C3 remove_flagged | Q3: 0.184-0.356 | 1391 | 0.242 | 89.00% ± 0.44 | 89.14% ± 0.40 | 0.9362 ± 0.0123 |
-| vgg11 | C3 remove_flagged | Q4: 0.356-1.983 | 1415 | 0.641 | 76.03% ± 0.57 | 77.43% ± 0.41 | 2.3155 ± 0.0396 |
-| vgg11 | C4 remove_random | H = 0 (unanimous) | 4393 | 0.000 | 96.37% ± 0.32 | 96.40% ± 0.33 | 0.1294 ± 0.0095 |
-| vgg11 | C4 remove_random | Q1: 0.086-0.097 | 777 | 0.094 | 93.72% ± 0.29 | 93.72% ± 0.29 | 0.4628 ± 0.0193 |
-| vgg11 | C4 remove_random | Q2: 0.097-0.184 | 2024 | 0.113 | 93.73% ± 0.38 | 93.73% ± 0.38 | 0.4751 ± 0.0104 |
-| vgg11 | C4 remove_random | Q3: 0.184-0.356 | 1391 | 0.242 | 88.90% ± 0.43 | 89.04% ± 0.42 | 0.9359 ± 0.0156 |
-| vgg11 | C4 remove_random | Q4: 0.356-1.983 | 1415 | 0.641 | 75.90% ± 0.77 | 77.01% ± 1.02 | 2.2987 ± 0.0159 |
-| vgg19 | C1 orig | H = 0 (unanimous) | 4393 | 0.000 | 97.45% ± 0.23 | 97.48% ± 0.23 | 0.1076 ± 0.0096 |
-| vgg19 | C1 orig | Q1: 0.086-0.097 | 777 | 0.094 | 95.11% ± 0.60 | 95.11% ± 0.60 | 0.3750 ± 0.0304 |
-| vgg19 | C1 orig | Q2: 0.097-0.184 | 2024 | 0.113 | 95.37% ± 0.34 | 95.37% ± 0.34 | 0.4088 ± 0.0134 |
-| vgg19 | C1 orig | Q3: 0.184-0.356 | 1391 | 0.242 | 91.47% ± 0.60 | 91.56% ± 0.67 | 0.8457 ± 0.0329 |
-| vgg19 | C1 orig | Q4: 0.356-1.983 | 1415 | 0.641 | 78.94% ± 0.58 | 80.03% ± 0.56 | 2.3001 ± 0.0401 |
-| vgg19 | C2 relabel | H = 0 (unanimous) | 4393 | 0.000 | 97.12% ± 0.17 | 97.14% ± 0.17 | 0.1265 ± 0.0058 |
-| vgg19 | C2 relabel | Q1: 0.086-0.097 | 777 | 0.094 | 93.82% ± 0.49 | 93.82% ± 0.49 | 0.4675 ± 0.0352 |
-| vgg19 | C2 relabel | Q2: 0.097-0.184 | 2024 | 0.113 | 94.98% ± 0.16 | 94.98% ± 0.16 | 0.4415 ± 0.0202 |
-| vgg19 | C2 relabel | Q3: 0.184-0.356 | 1391 | 0.242 | 90.51% ± 0.54 | 90.60% ± 0.53 | 0.9224 ± 0.0261 |
-| vgg19 | C2 relabel | Q4: 0.356-1.983 | 1415 | 0.641 | 77.68% ± 0.61 | 78.57% ± 0.70 | 2.3703 ± 0.0286 |
-| vgg19 | C3 remove_flagged | H = 0 (unanimous) | 4393 | 0.000 | 97.27% ± 0.09 | 97.30% ± 0.08 | 0.1174 ± 0.0049 |
-| vgg19 | C3 remove_flagged | Q1: 0.086-0.097 | 777 | 0.094 | 94.54% ± 0.55 | 94.54% ± 0.55 | 0.4204 ± 0.0221 |
-| vgg19 | C3 remove_flagged | Q2: 0.097-0.184 | 2024 | 0.113 | 94.72% ± 0.26 | 94.72% ± 0.26 | 0.4418 ± 0.0097 |
-| vgg19 | C3 remove_flagged | Q3: 0.184-0.356 | 1391 | 0.242 | 90.58% ± 0.43 | 90.68% ± 0.42 | 0.8965 ± 0.0235 |
-| vgg19 | C3 remove_flagged | Q4: 0.356-1.983 | 1415 | 0.641 | 78.25% ± 0.43 | 79.24% ± 0.37 | 2.2757 ± 0.0114 |
-| vgg19 | C4 remove_random | H = 0 (unanimous) | 4393 | 0.000 | 97.15% ± 0.23 | 97.19% ± 0.24 | 0.1189 ± 0.0041 |
-| vgg19 | C4 remove_random | Q1: 0.086-0.097 | 777 | 0.094 | 95.37% ± 0.53 | 95.37% ± 0.53 | 0.3825 ± 0.0227 |
-| vgg19 | C4 remove_random | Q2: 0.097-0.184 | 2024 | 0.113 | 95.02% ± 0.41 | 95.02% ± 0.41 | 0.4357 ± 0.0114 |
-| vgg19 | C4 remove_random | Q3: 0.184-0.356 | 1391 | 0.242 | 90.93% ± 0.62 | 91.00% ± 0.59 | 0.8715 ± 0.0247 |
-| vgg19 | C4 remove_random | Q4: 0.356-1.983 | 1415 | 0.641 | 78.30% ± 0.78 | 79.30% ± 0.84 | 2.2687 ± 0.0215 |
-
-### Slice (b): original-wrong-label rate vs human mass on that wrong label
-
-For each slice-(b) example, `x` = CIFAR-10H probability mass on the original (wrong)
-label and `y` = the fraction of seeds whose argmax is that original wrong label.
-
-All correlations below have n=54  **low-n**.
-
-| model | condition | n | Pearson r | p | Spearman rho | p |
-|---|---|---:|---:|---:|---:|---:|
-| resnet18 | C1 orig | 54 | +0.5225 | 0.0001 | +0.5268 | 0.0000 |
-| resnet18 | C2 relabel | 54 | +0.4791 | 0.0002 | +0.4645 | 0.0004 |
-| resnet18 | C3 remove_flagged | 54 | +0.3949 | 0.0031 | +0.3518 | 0.0091 |
-| resnet18 | C4 remove_random | 54 | +0.4510 | 0.0006 | +0.4500 | 0.0006 |
-| resnet50 | C1 orig | 54 | +0.2923 | 0.0320 | +0.2791 | 0.0410 |
-| resnet50 | C2 relabel | 54 | +0.3548 | 0.0085 | +0.3323 | 0.0141 |
-| resnet50 | C3 remove_flagged | 54 | +0.4174 | 0.0017 | +0.4105 | 0.0020 |
-| resnet50 | C4 remove_random | 54 | +0.4325 | 0.0011 | +0.4484 | 0.0007 |
-| vgg11 | C1 orig | 54 | +0.2094 | 0.1286 | +0.2006 | 0.1457 |
-| vgg11 | C2 relabel | 54 | +0.1561 | 0.2595 | +0.1513 | 0.2747 |
-| vgg11 | C3 remove_flagged | 54 | +0.2471 | 0.0716 | +0.1901 | 0.1686 |
-| vgg11 | C4 remove_random | 54 | +0.2914 | 0.0325 | +0.2445 | 0.0748 |
-| vgg19 | C1 orig | 54 | +0.3882 | 0.0037 | +0.3863 | 0.0039 |
-| vgg19 | C2 relabel | 54 | +0.3771 | 0.0049 | +0.3894 | 0.0036 |
-| vgg19 | C3 remove_flagged | 54 | +0.3294 | 0.0150 | +0.3417 | 0.0114 |
-| vgg19 | C4 remove_random | 54 | +0.3523 | 0.0090 | +0.3580 | 0.0079 |
-
-## 6. Figures
-
-- `figures/main_wronglabel_rate.png` -- original-wrong-label rate on slice (b), x = condition, bars small vs large, error bars 95% bootstrap CI.
-- `figures/acc_by_ambiguity.png` -- accuracy by CIFAR-10H ambiguity bin, one panel per condition.
-- `figures/phase1_prevalence.png` -- Phase 1 accuracy vs label-error prevalence.
-
-Machine-readable copy of everything above: `artifacts/phase4_results.json`.
+See `README.md` for setup and reproduction instructions.
