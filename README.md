@@ -48,8 +48,6 @@ Replicate the VGG model comparison using public checkpoints and independent trai
 | Path | Contents |
 |---|---|
 | `RESULTS.md` | Main experimental results and sample sizes |
-| `STATUS.md` | Experiment completion status and environment |
-| `LOG.md` | Timestamped experiment execution history |
 | `DEVIATIONS.md` | Methodological decisions and departures from the original plan |
 | `configs/default.yaml` | Fixed training configuration |
 | `src/` | Data processing, models, training, Cleanlab CV, evaluation, and analysis |
@@ -130,7 +128,6 @@ powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 -Script s
 - Test data are not used for gradient updates or checkpoint selection.
 - Each run's `config.json` records hardware, CUDA/cuDNN, library versions, and the associated Git commit.
 - Saved test logits and training predictions allow the main evaluation metrics to be recomputed without retraining.
-- Experiment interruptions, methodological decisions, and deviations are documented in `LOG.md` and `DEVIATIONS.md`.
 
 ## Team Members
 
