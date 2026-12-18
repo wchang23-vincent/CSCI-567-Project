@@ -1,231 +1,150 @@
-# STATUS.md
+# CSCI 567 Final Project — Team 3
 
-Last updated: 2026-12-13 00:50.
+Do larger models copy annotators' systematic label errors? We investigate the mechanism proposed by Northcutt, Athalye & Mueller (2021), *Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks* ([arXiv:2103.14749](https://arxiv.org/abs/2103.14749)).
 
-**All phases are complete. Phase 3 finished 80/80 runs, and the final all-pairs `RESULTS.md`
-and figures were written at 18:53:29 on 2026-12-12.** Phase 3 was interrupted twice by
-Windows Update restarts (2026-11-20 06:25 and 2026-12-12 07:29) and resumed each time
-(see `LOG.md`). The VGG-only early results from 01:16 are kept in `artifacts/early_vgg/`.
+- **Paper's mechanism:** Higher-capacity models fit systematic annotation errors in the training labels and repeat those errors on the test set.
+- **Alternative hypothesis:** Larger models are simply better at classifying ambiguous images rather than memorizing annotators' systematic mistakes.
 
-Live progress: `Get-Content runs/main.log -Tail 40`, or `.venv/Scripts/python.exe scripts/progress.py`.
-Stop everything: `Stop-Process -Id (Get-Content runs/main.pid)`.
+## Experiments
 
----
+### Experiment 1 — Training Label Interventions
 
-## Phase 0 — complete
+Train four model architectures (VGG-11/19 with BN and ResNet-18/50) on four versions of the CIFAR-10 training set, using five random seeds per condition (80 runs).
 
-| Item | State | Detail in |
-|---|---|---|
-| 1. `nvidia-smi`, Python, disk | done | `LOG.md` 02:15 |
-| 2. venv + pinned `requirements.txt` | done | `LOG.md` 02:15 |
-| 3. network check | done — **no manual downloads needed** | `LOG.md` 02:15, 04:10 |
-| 4. label-errors repo → 54 test-set errors | done | `LOG.md` 02:20 |
-| 5. CIFAR-10H shape + agreement rate | done | `LOG.md` 02:24 |
-| 6. pipeline + timing run → **E = 100** | done | `LOG.md` 02:30, 04:10 |
+We measure how often each model predicts the original wrong label on the 54 test images identified as mislabeled under our reconstructed annotation consensus rule.
 
-### Environment
-
-- Native Windows 11 (10.0.26300). **WSL2 is not installed**, so everything runs on native
-  Windows; long jobs launch detached via `scripts/launch_background.ps1`.
-- RTX 3090 24 GiB, driver 610.88, capability 8.6, bf16 supported. The GPU also drives the
-  desktop (WDDM) with ~1.4 GiB in use, so ~23 GiB is usable. Peak observed: 6.71 GiB.
-- Python 3.14.7, torch 2.11.0+cu128, torchvision 0.26.0+cu128, cuDNN 9.19.0, numpy 2.5.4,
-  cleanlab 2.9.0, scikit-learn 1.9.1, scipy 1.18.1. Pinned in `requirements.txt`.
-- Disk: 212 G free; the 80 runs need ~36 MB.
-
-### Key counts (verified against the real dataset)
-
-| Quantity | Value |
+| Condition | Training set |
 |---|---|
-| CIFAR-10 test examples cleanlab flagged and sent to MTurk | 275 |
-| human-confirmed label errors = **slice (b)** | **54** (matches the paper) |
-| flagged but not confirmed | 221 |
-| slice (a), correctly labeled | 9946 |
-| slice (b) with a single corrected label | **36** |
-| slice (b) with no single corrected label | 18 (9 "neither", 4 multi-label, 5 ties) |
-| CIFAR-10H `argmax` agreement with original labels | **99.21%** |
-| CIFAR-10H test images with zero human entropy | 4393 |
-| torchvision test order == label-errors order | **asserted True** |
+| C1 `orig` | Original 50,000 training labels |
+| C2 `relabel` | 1,322 Cleanlab-flagged images assigned Cleanlab's suggested labels |
+| C3 `remove_flagged` | 1,322 flagged images removed |
+| C4 `remove_random` | 1,322 non-flagged images randomly removed (size control) |
 
-### Timing and the choice of E
+**Pre-specified key statistic:** Interaction in the original-wrong-label prediction rate.
 
-| model | s/epoch | peak VRAM | params |
-|---|---:|---:|---:|
-| VGG-11 | 1.52 | 0.90 GiB | 9.2 M |
-| VGG-19 | 2.83 | 1.37 GiB | 20.0 M |
-| ResNet-18 | 4.25 | 1.56 GiB | 11.2 M |
-| ResNet-50 | 14.33 | 6.71 GiB | 23.5 M |
-
-**E = 100, frozen in `configs/default.yaml` before Phase 3 started.** Every candidate E fit the
-36 h cap with large margin (the whole project including the secondary pair projects to
-**13.3 h**), so the budget was not the binding constraint and E was chosen for headroom on
-TASK.md's accuracy targets instead.
-
----
-
-## Phase 1 — complete
-
-Seed 0, C1 `orig`, E=100. Runs are in `runs/phase1_<model>_orig_seed0`.
-
-| model | test acc, original labels | TASK.md gate | train acc, own labels |
-|---|---:|---|---:|
-| VGG-11 | **92.07%** | ≥ 91% ✔ | 99.990% |
-| VGG-19 | **93.56%** | — | 99.990% |
-| ResNet-18 | **94.86%** | ≥ 94% ✔ | 99.998% |
-| ResNet-50 | **94.76%** | — | 99.998% |
-
-Both gates are met, so the pipeline was not debugged further.
-
-| model | acc orig (n=10000) | acc corrected (n=9982) | slice (a) (n=9946) | slice (b) predicts the original wrong label (n=54) | slice (b) mean prob on that label (n=54) |
-|---|---:|---:|---:|---:|---:|
-| VGG-11 | 92.07% | 92.30% | 92.41% | 29.63% | 0.2698 |
-| VGG-19 | 93.56% | 93.77% | 93.89% | 33.33% | 0.3354 |
-| ResNet-18 | 94.86% | 95.05% | 95.20% | 31.48% | 0.3329 |
-| ResNet-50 | 94.76% | 94.94% | 95.08% | 35.19% | 0.3447 |
-
-**18 of the 54 were excluded** from every corrected-label number (no single corrected label), so
-accuracy on corrected labels covers 9982 of 10000. All slice-(b) numbers are **low-n**: one
-example moves the 54-example rate by 1.85 pp. These are single seed-0 runs with no error bars —
-Phase 3's 5 seeds and the bootstrap are what they become.
-
-**Prevalence sweep** → `figures/phase1_prevalence.png`, `artifacts/phase1_metrics.json`.
-16 points from the natural 0.361% (9982 retained) to 15.0% (240 retained), 100 removal draws
-each, same draws for every model. Where the smaller model overtakes the larger one:
-
-- **VGG-11 never overtakes VGG-19** anywhere in 0.361–15%; the gap narrows from 1.47 pp to
-  1.08 pp but does not close.
-- **ResNet-18 and ResNet-50 cross twice**, between 2–3% and between 9–10%, but with gaps under
-  0.09 pp — far inside the spread of the draws. ResNet-50 also starts *below* ResNet-18 on the
-  full test set (94.76% vs 94.86%), so that pair is not cleanly ordered by capacity.
-
----
-
-## Phase 2 — complete (2026-11-20 05:31)
-
-5-fold stratified ResNet-18 CV, then `find_label_issues` with defaults: **1322 training
-examples flagged (2.64%)**. The sanity gate passed. The four conditions are in
-`artifacts/conditions/`, and the inspection grids are in `artifacts/flagged_grid_*.png`.
-
-## Phase 3 — complete (80/80, 2026-12-12 18:53)
-
-| pair | done | state |
-|---|---|---|
-| VGG-11 (primary) | 20/20 | done |
-| VGG-19 (primary) | 20/20 | done 2026-12-12 01:16 |
-| ResNet-18 (secondary) | 20/20 | done 2026-12-12 |
-| ResNet-50 (secondary) | 20/20 | done 2026-12-12 18:53 |
-
-No failed runs (`runs/failures.log` does not exist).
-
-**Final results.** `scripts/run_finish.sh` ran the full `src.analyze` at 18:53:29 on
-2026-12-12. It wrote `RESULTS.md`, `artifacts/phase4_results.json`,
-`figures/main_wronglabel_rate.png`, `figures/main_wronglabel_rate_resnet.png`,
-`figures/acc_by_ambiguity.png` and `figures/acc_by_ambiguity_resnet.png`. The VGG-only early
-results from 01:16 stay in `artifacts/early_vgg/`.
-
-**Interruptions.** Both were Windows Update automatic restarts (`MoUsoCoreWorker.exe`, event
-1074), not errors and not sleep:
-
-1. 2026-11-20 06:25:05, three epochs into `vgg19_orig_seed0`.
-2. 2026-12-12 07:29:08, epoch 93/100 of `resnet50_relabel_seed3`. The `fork: retry` lines in
-   that stderr were written during shutdown. Logs kept as `runs/main_2026-12-12a.log` / `.err.log`.
-
-Each time, the partial run (no `done.flag`) was deleted and the runner relaunched
-(`scripts/run_resume.sh` the first time, `scripts/run_finish.sh` the second).
-
-## What the humans still need to do by hand
-
-- **Inspect `artifacts/flagged_grid_*.png`** — four sheets of 25 randomly chosen
-  cleanlab-flagged *training* examples (fixed seed 7), each captioned with its given label and
-  cleanlab's suggestion. TASK.md asks that these be judged by hand; I have deliberately not
-  classified them.
-- **Write the analysis and conclusions.** `RESULTS.md` contains numbers, slice sizes and
-  low-n flags only, with no interpretation, per the course rules.
-
-## Open problems
-
-None blocking. Four things were found and fixed; all are in `LOG.md` with the diagnosis:
-
-1. **The CIFAR-10 download stalled** at 164.9/170.5 MB and hung ~20 min (torchvision's `urllib`
-   has no read timeout and no resume). Recovered by resuming with `curl -L -C -`; md5 then
-   matched torchvision's expected checksum. **Use the curl command below if it is ever needed
-   again, not torchvision's downloader.**
-2. **The system locale is cp950**, so Python's default text encoding is not UTF-8 and reading
-   `configs/default.yaml` crashed. Every text `open()` in `src/` now passes `encoding="utf-8"`
-   and the phase scripts export `PYTHONIOENCODING`/`PYTHONUTF8`.
-3. **The background launcher failed silently.** PowerShell 5.1's `Start-Process` joins an
-   `-ArgumentList` array with spaces without re-quoting, so bash got bare words, ran `cd`, and
-   exited instantly with zero-byte logs. Fixed by passing one pre-quoted string and using
-   `-WorkingDirectory`; the launcher now also verifies the process is alive after 3 s and dumps
-   both logs if not. **This is the failure mode to watch for if a future job "starts" and
-   produces nothing.**
-4. **Four figure layout bugs** (subtitle overflow, colliding tick labels, a legend sitting on an
-   error bar, colliding end-of-line labels) found by rendering the figures and looking at them.
-
-Worth knowing: the 3090 also drives the desktop (Chrome, VS Code, a game launcher held
-~1.4 GiB). Closing them would free VRAM and speed things up slightly, but is not required.
-
-## Manual data fallback
-
-```bash
-curl -L -C - --connect-timeout 30 --speed-limit 10240 --speed-time 60 --retry 5 \
-  -o external/cifar10/cifar-10-python.tar.gz \
-  https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
-md5sum external/cifar10/cifar-10-python.tar.gz   # c58f30108f718f92721af3b95e74349a
-.venv/Scripts/python.exe -m src.data             # extracts + asserts test-order alignment
+```
+Interaction = (Large - Small)_C1 - (Large - Small)_C2
 ```
 
-`external/label-errors` (main @ `6d5d6b31`) and `external/cifar-10h` are already on disk.
+The same contrast is evaluated for C3 versus C4.
 
----
+All 80 main training runs are complete. Numerical results are available in [RESULTS.md](RESULTS.md), with visualizations in [figures/](figures/).
 
-## Exact commands to rerun anything
+### Experiment 2 — Human Annotation Ambiguity
 
-From the repo root, with `PY=.venv/Scripts/python.exe`.
+Analyze VGG model behavior on ambiguous CIFAR-10 images using CIFAR-10H human annotation distributions.
+
+### Experiment 3 — Independent VGG Replication
+
+Replicate the VGG model comparison using public checkpoints and independent training runs across five random seeds.
+
+### Experiment 4 — Reproducibility and Human Verification
+
+- **Cross-hardware reproducibility:** Compare original training results on an RTX 3090 with independent reproduction runs on an RTX 3070.
+- **Human verification:** Manually inspect 100 Cleanlab-flagged training images to assess the nature of the detected label issues.
+
+## Repository Structure
+
+| Path | Contents |
+|---|---|
+| `RESULTS.md` | Main experimental results and sample sizes |
+| `STATUS.md` | Experiment completion status and environment |
+| `LOG.md` | Timestamped experiment execution history |
+| `DEVIATIONS.md` | Methodological decisions and departures from the original plan |
+| `configs/default.yaml` | Fixed training configuration |
+| `src/` | Data processing, models, training, Cleanlab CV, evaluation, and analysis |
+| `scripts/` | Experiment execution scripts |
+| `artifacts/` | Flagged indices, training conditions, predicted probabilities, and test slices |
+| `runs/` | Training configurations, logs, saved predictions, and completion flags |
+| `figures/` | Generated experimental figures |
+| `external/` | External datasets and repositories (git-ignored) |
+
+## Setup
+
+The main experiments were conducted using Python 3.14, CUDA 12.8, and native Windows with Git Bash.
 
 ```bash
-# Phase 0
+py -3.14 -m venv .venv
+
+.venv/Scripts/python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+
+git clone https://github.com/cleanlab/label-errors.git external/label-errors
+
+git clone https://github.com/jcpeterson/cifar-10h.git external/cifar-10h
+```
+
+## Reproduce Results
+
+### Without Retraining
+
+After completing the required environment and data setup, regenerate the main experimental results and figures using the saved predictions:
+
+```bash
+.venv/Scripts/python.exe -m src.analyze
+```
+
+### Full Experiment Pipeline
+
+Run the following commands in Git Bash using a separate working copy for full retraining:
+
+```bash
+# Phase 0: Environment, data preparation, and timing
 scripts/run_phase0.sh
-$PY -m src.data            # label-error artifacts only
-$PY -m src.timing          # timing run + budget projection only
 
-# Phase 1
+# Phase 1: Single-seed sanity runs
 scripts/run_phase1.sh
-$PY -m src.evaluate --phase1
 
-# Phase 2
-scripts/run_phase2.sh      # or: $PY -m src.cleanlab_cv ; $PY -m src.build_conditions
+# Phase 1: Label-error prevalence analysis
+.venv/Scripts/python.exe -m src.evaluate --phase1
 
-# Phase 3 (resumable: skips any run directory with done.flag)
-scripts/run_main.sh                     # primary VGG pair, 40 runs
-scripts/run_main.sh --with-secondary    # adds the ResNet pair, 80 runs total
+# Phase 2: Cleanlab detection and training conditions
+scripts/run_phase2.sh
 
-# Phase 4
-$PY -m src.analyze
+# Phase 3: Main training experiments (80 runs)
+scripts/run_main.sh --with-secondary
 
-$PY -m src.analyze --models vgg11 vgg19   # primary pair only
-
-# Resume Phase 3 -> early Phase 4 -> secondary -> final Phase 4, detached (what is running now)
-powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 `
-    -Script scripts/run_resume.sh -Log runs/main.log
-
-# Everything from Phase 2 onward (reruns build_conditions -- do NOT use once Phase 3 has runs)
-powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 `
-    -Script scripts/run_remaining.sh -Log runs/main.log -ScriptArgs "--with-secondary"
+# Phase 4: Statistical analysis and figures
+.venv/Scripts/python.exe -m src.analyze
 ```
 
-Redo a single run by deleting just its directory, e.g. `rm -rf runs/vgg11_relabel_seed2`, then
-rerunning the phase script. Finished runs are never overwritten — `done.flag` is what makes the
-loops skip them.
+Training is resumable: completed runs containing `done.flag` are skipped.
 
-## GPU-hours used
+Verify that Phase 1 output directories are kept separate from Phase 3 seed-0 runs before starting the main training experiments. See `DEVIATIONS.md` for details.
 
-| Item | GPU time |
+Do not regenerate Phase 2 training conditions when resuming existing Phase 3 runs.
+
+For long-running jobs on Windows, launch training as a detached process:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 -Script scripts/run_main.sh -Log runs/main.log -ScriptArgs "--with-secondary"
+```
+
+## Reproducibility
+
+- A fixed training recipe is used across all main model architectures and training conditions.
+- Five random seeds control weight initialization, data order, and augmentation.
+- All main models are trained for 100 epochs.
+- No early stopping or checkpoint selection; only the final epoch is evaluated.
+- Test data are not used for gradient updates or checkpoint selection.
+- Each run's `config.json` records hardware, CUDA/cuDNN, library versions, and the associated Git commit.
+- Saved test logits and training predictions allow the main evaluation metrics to be recomputed without retraining.
+- Experiment interruptions, methodological decisions, and deviations are documented in `LOG.md` and `DEVIATIONS.md`.
+
+## Team Members
+
+| Member | Contribution |
 |---|---|
-| smoke tests + timing run | ~3 min |
-| Phase 1 (4 runs) | 40 min |
-| Phase 2 CV | ~28 min |
-| Phase 3 (80 runs: VGG-11 ×20, VGG-19 ×20, ResNet-18 ×20, ResNet-50 ×20) | ~13 h |
-| Phase 3 lost to the 11-20 restart (3 epochs of VGG-19) | ~0.5 min |
-| Phase 3 lost to the 12-12 restart (93 epochs of ResNet-50) | ~23 min |
-| **total** | **~14.6 h of the 36 h cap** |
+| Wen-Hsin Chang | Experiment 1 |
+| Nicholas Smythia | Experiment 2 |
+| Warren Hua | Experiment 3 |
+| Yuliang Sun | Experiment 4 |
+
+## Reference
+
+Northcutt, C. G., Athalye, A., & Mueller, J. (2021).
+Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks.
+NeurIPS Datasets and Benchmarks.
+
+https://arxiv.org/abs/2103.14749

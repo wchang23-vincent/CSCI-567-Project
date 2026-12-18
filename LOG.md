@@ -745,3 +745,25 @@ Windows Update was not paused; that is left to the humans.
 Final outputs: `RESULTS.md`, `artifacts/phase4_results.json`, `figures/main_wronglabel_rate.png`,
 `figures/main_wronglabel_rate_resnet.png`, `figures/acc_by_ambiguity.png`,
 `figures/acc_by_ambiguity_resnet.png`.
+
+---
+
+## 2026-12-17 — Final repository synchronization
+
+All 80 main training runs and the final Phase 4 analysis outputs were synchronized with the shared GitHub repository.
+
+The final Experiment 1 artifacts include:
+
+- 20 VGG-11 runs
+- 20 VGG-19 runs
+- 20 ResNet-18 runs
+- 20 ResNet-50 runs
+- Final numerical results and statistical analysis
+- Saved test logits and training predictions
+- Experimental figures and structured result files
+
+The repository's Git history was rewritten with team agreement to update commit metadata. The original history was preserved in a local Git bundle. Existing commit hashes recorded in earlier log entries and run configurations may therefore differ from those in the current repository.
+
+The history rewrite preserved the existing committed file contents. The remaining ResNet experiment artifacts and final analysis outputs were subsequently committed and pushed to the shared repository in commit `3f8f222`.
+
+No experimental results, training configurations, or numerical values were changed as part of the Git history rewrite.
