@@ -1,97 +1,177 @@
 # CSCI 567 Final Project — Team 3
 
-Do larger models copy annotators' systematic label errors? We investigate the mechanism proposed by Northcutt, Athalye & Mueller (2021), *Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks* ([arXiv:2103.14749](https://arxiv.org/abs/2103.14749)).
+**Do Larger Models Learn Systematic Label Errors?**
 
-- **Paper's mechanism:** Higher-capacity models fit systematic annotation errors in the training labels and repeat those errors on the test set.
-- **Alternative hypothesis:** Larger models are simply better at classifying ambiguous images rather than memorizing annotators' systematic mistakes.
+This project investigates the relationship between model capacity, annotation errors, and benchmark reliability, building on Northcutt, Athalye, and Mueller (2021), *Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks*.
+
+The original paper suggests that larger models may learn systematic annotation errors and reproduce them on test data. We investigate alternative explanations, including image ambiguity, imperfect label-error detection, and differences in training pipelines.
+
+We conduct four experiments using CIFAR-10, Cleanlab, CIFAR-10H human annotations, and VGG/ResNet architectures.
+
+## Key Findings
+
+- **Training label interventions:** Relabeling or removing Cleanlab-flagged training examples did not consistently reduce the larger-versus-smaller model gap in predicting original incorrect test labels.
+- **Statistical uncertainty:** The primary interaction estimates were −3.70 percentage points for VGG and +0.37 percentage points for ResNet. Both 95% confidence intervals included zero.
+- **Human annotation ambiguity:** Model predictions varied with human support for the original labels, suggesting ambiguity is an important factor to investigate.
+- **Independent replication:** Neither public pretrained checkpoints nor our five independently trained C1 seed pairs reproduced the VGG ranking reversal reported in the original paper.
+- **Manual verification:** Of 100 Cleanlab-flagged training images, 68 appeared correctly labeled, 29 were ambiguous, and 3 were heavily occluded.
+
+**Overall conclusion:** Our experiments do not provide clear evidence that larger models systematically reproduce annotation errors because of their greater capacity. Image ambiguity and imperfect error detection remain plausible alternative explanations.
+
+Detailed results and confidence intervals are available in [RESULTS.md](RESULTS.md).
 
 ## Experiments
 
 ### Experiment 1 — Training Label Interventions
 
-Train four model architectures (VGG-11/19 with BN and ResNet-18/50) on four versions of the CIFAR-10 training set, using five random seeds per condition (80 runs).
+We trained four architectures on CIFAR-10:
 
-We measure how often each model predicts the original wrong label on the 54 test images identified as mislabeled under our reconstructed annotation consensus rule.
+- VGG-11 with Batch Normalization
+- VGG-19 with Batch Normalization
+- ResNet-18
+- ResNet-50
 
-| Condition | Training set |
-|---|---|
-| C1 `orig` | Original 50,000 training labels |
-| C2 `relabel` | 1,322 Cleanlab-flagged images assigned Cleanlab's suggested labels |
-| C3 `remove_flagged` | 1,322 flagged images removed |
-| C4 `remove_random` | 1,322 non-flagged images randomly removed (size control) |
+Each architecture was trained under four conditions using five random seeds, producing **80 training runs**.
 
-**Pre-specified key statistic:** Interaction in the original-wrong-label prediction rate.
+| Condition | Training Data | Images |
+|---|---|---:|
+| C1 — Original | Original CIFAR-10 training labels | 50,000 |
+| C2 — Relabel | Replace 1,322 Cleanlab-flagged labels with suggested labels | 50,000 |
+| C3 — Remove Flagged | Remove 1,322 flagged examples | 48,678 |
+| C4 — Remove Random | Remove 1,322 randomly selected non-flagged examples | 48,678 |
 
-```
-Interaction = (Large - Small)_C1 - (Large - Small)_C2
-```
+Cleanlab identified 1,322 potentially problematic training examples (2.64%) using out-of-sample probabilities from five-fold stratified ResNet-18 cross-validation.
 
-The same contrast is evaluated for C3 versus C4.
+The primary evaluation subset contains 54 CIFAR-10 test images identified using a reconstructed human-annotation consensus rule: at most two of five MTurk annotators selected the original label.
 
-All 80 main training runs are complete. Numerical results are available in [RESULTS.md](RESULTS.md), with visualizations in [figures/](figures/).
+Our primary metric is the **original-wrong-label rate**, measuring how frequently a model predicts the original incorrect label on these 54 images.
+
+The pre-specified interaction statistic is:
+
+\[
+I = (Large-Small)_{C1} - (Large-Small)_{C2}
+\]
+
+We also evaluate the corresponding C3–C4 contrast.
+
+Confidence intervals are estimated using 10,000 joint bootstrap resamples of test examples and random seeds.
 
 ### Experiment 2 — Human Annotation Ambiguity
 
-Analyze VGG model behavior on ambiguous CIFAR-10 images using CIFAR-10H human annotation distributions.
+We investigate whether predictions on the 54-image evaluation subset depend on human annotation ambiguity.
+
+Using CIFAR-10H human label distributions, we compare VGG-11 and VGG-19 across all four training conditions.
+
+We evaluate groups defined by a pre-specified median split and an exploratory 50% human-support threshold.
+
+The analysis reuses the 40 VGG training runs from Experiment 1.
 
 ### Experiment 3 — Independent VGG Replication
 
-Replicate the VGG model comparison using public checkpoints and independent training runs across five random seeds.
+We examine the VGG-11 and VGG-19 ranking reversal reported in Figure 3c of Northcutt et al. (2021).
+
+The comparison uses the original paper's 18-image corrected-label subset.
+
+We evaluate:
+
+- Public pretrained VGG checkpoints from [Huy Phan's PyTorch CIFAR-10 repository](https://github.com/huyvnphan/PyTorch_CIFAR10).
+- Five pairs of independently trained C1 models from Experiment 1.
+
+Neither comparison reproduces the reported ranking reversal.
+
+Implementation, saved predictions, and reproduction instructions are available in [exp3/](exp3/).
 
 ### Experiment 4 — Reproducibility and Human Verification
 
-- **Cross-hardware reproducibility:** Compare original training results on an RTX 3090 with independent reproduction runs on an RTX 3070.
-- **Human verification:** Manually inspect 100 Cleanlab-flagged training images to assess the nature of the detected label issues.
+We examine the reliability of the experimental findings through:
+
+**Cross-hardware reproducibility**
+
+- Reproduce VGG-11 and VGG-19 C1 training on an RTX 3070 using three seeds.
+- Compare results against the original RTX 3090 experiments.
+- Evaluate additional VGG-11 runs under the remaining training conditions.
+
+**Human verification**
+
+- Manually examine 100 Cleanlab-flagged training images.
+- Categorize examples as correctly labeled, ambiguous, or heavily occluded.
+- Assess whether automatically flagged examples necessarily represent genuine annotation errors.
 
 ## Repository Structure
 
-| Path | Contents |
+| Path | Description |
 |---|---|
-| `RESULTS.md` | Main experimental results and sample sizes |
-| `DEVIATIONS.md` | Methodological decisions and departures from the original plan |
-| `configs/default.yaml` | Fixed training configuration |
-| `src/` | Data processing, models, training, Cleanlab CV, evaluation, and analysis |
-| `scripts/` | Experiment execution scripts |
-| `artifacts/` | Flagged indices, training conditions, predicted probabilities, and test slices |
-| `runs/` | Training configurations, logs, saved predictions, and completion flags |
-| `figures/` | Generated experimental figures |
-| `external/` | External datasets and repositories (git-ignored) |
+| `README.md` | Project overview, methodology, and reproduction instructions |
+| `RESULTS.md` | Experimental findings, statistical analysis, and limitations |
+| `src/` | Data processing, model definitions, training, and evaluation |
+| `scripts/` | Experiment execution and reproduction scripts |
+| `configs/` | Fixed training configuration |
+| `artifacts/` | Processed datasets, label-error indices, and analysis outputs |
+| `runs/` | Saved model predictions, configurations, and training records |
+| `figures/` | Experimental visualizations |
+| `exp3/` | Independent VGG replication and supporting results |
+| `requirements.txt` | Python dependencies |
+
+## Environment
+
+The primary experiments were performed using:
+
+| Component | Configuration |
+|---|---|
+| GPU | NVIDIA RTX 3090 (24 GB) |
+| OS | Windows 11 |
+| Python | 3.14.7 |
+| PyTorch | 2.11.0+cu128 |
+| CUDA Runtime | 12.8 |
+| Training Epochs | 100 |
+| Batch Size | 512 |
+| Random Seeds | 0, 1, 2, 3, 4 |
+| Training Precision | BF16 automatic mixed precision |
+
+All main experiments use a fixed training recipe without early stopping or test-based checkpoint selection.
 
 ## Setup
 
-The main experiments were conducted using Python 3.14, CUDA 12.8, and native Windows with Git Bash.
+The following commands assume Windows with Git Bash and Python 3.14.
 
 ```bash
+git clone https://github.com/wchang23-vincent/CSCI-567-Project.git
+cd CSCI-567-Project
+
 py -3.14 -m venv .venv
 
-.venv/Scripts/python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+.venv/Scripts/python.exe -m pip install torch torchvision \
+  --index-url https://download.pytorch.org/whl/cu128
 
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 
 git clone https://github.com/cleanlab/label-errors.git external/label-errors
-
 git clone https://github.com/jcpeterson/cifar-10h.git external/cifar-10h
 ```
 
-## Reproduce Results
+CIFAR-10 is downloaded automatically during Phase 0.
 
-### Without Retraining
+### Reproduce Results Without Retraining
 
-After completing the required environment and data setup, regenerate the main experimental results and figures using the saved predictions:
+The repository includes saved model predictions and processed experimental artifacts.
+
+After completing environment setup, regenerate the statistical analysis and figures using:
 
 ```bash
 .venv/Scripts/python.exe -m src.analyze
 ```
 
-### Full Experiment Pipeline
+**Note:** This command regenerates `RESULTS.md` and the associated analysis outputs from saved predictions.
 
-Run the following commands in Git Bash using a separate working copy for full retraining:
+### Full Training Pipeline
+
+Run the following commands from the repository root in Git Bash:
 
 ```bash
-# Phase 0: Environment, data preparation, and timing
+# Phase 0: Data preparation and environment checks
 scripts/run_phase0.sh
 
-# Phase 1: Single-seed sanity runs
+# Phase 1: Initial sanity experiments
 scripts/run_phase1.sh
 
 # Phase 1: Label-error prevalence analysis
@@ -100,48 +180,43 @@ scripts/run_phase1.sh
 # Phase 2: Cleanlab detection and training conditions
 scripts/run_phase2.sh
 
-# Phase 3: Main training experiments (80 runs)
+# Phase 3: Train all 80 model-condition-seed combinations
 scripts/run_main.sh --with-secondary
 
-# Phase 4: Statistical analysis and figures
+# Phase 4: Statistical analysis
 .venv/Scripts/python.exe -m src.analyze
 ```
 
-Training is resumable: completed runs containing `done.flag` are skipped.
+Completed training runs containing `done.flag` are skipped automatically.
 
-Verify that Phase 1 output directories are kept separate from Phase 3 seed-0 runs before starting the main training experiments. See `DEVIATIONS.md` for details.
-
-Do not regenerate Phase 2 training conditions when resuming existing Phase 3 runs.
-
-For long-running jobs on Windows, launch training as a detached process:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/launch_background.ps1 -Script scripts/run_main.sh -Log runs/main.log -ScriptArgs "--with-secondary"
-```
+For fresh reproduction, use a separate working copy. When resuming existing experiments, preserve the training-condition artifacts and avoid rerunning Phase 2.
 
 ## Reproducibility
 
-- A fixed training recipe is used across all main model architectures and training conditions.
-- Five random seeds control weight initialization, data order, and augmentation.
-- All main models are trained for 100 epochs.
-- No early stopping or checkpoint selection; only the final epoch is evaluated.
-- Test data are not used for gradient updates or checkpoint selection.
-- Each run's `config.json` records hardware, CUDA/cuDNN, library versions, and the associated Git commit.
-- Saved test logits and training predictions allow the main evaluation metrics to be recomputed without retraining.
+- A fixed training configuration is used across the four architectures and four conditions.
+- Five random seeds control initialization, data ordering, and augmentation.
+- Models are trained for 100 epochs and evaluated using final checkpoints only.
+- Test examples are not used for gradient updates or checkpoint selection.
+- Each run records its environment and configuration.
+- Saved predictions enable statistical analysis without retraining.
+- Low-sample-size evaluation subsets are explicitly identified.
+- Machine-readable numerical results are stored in `artifacts/phase4_results.json`.
 
-## Team Members
+## Team Contributions
 
-| Member | Contribution |
+| Team Member | Contribution |
 |---|---|
-| Wen-Hsin Chang | Experiment 1 |
-| Nicholas Smythia | Experiment 2 |
-| Warren Hua | Experiment 3 |
-| Yuliang Sun | Experiment 4 |
+| Wen-Hsin Chang | Experiment 1 — Training Label Interventions |
+| Nicholas Smythia | Experiment 2 — Human Annotation Ambiguity |
+| Warren Hua | Experiment 3 — Independent VGG Replication |
+| Yuliang Sun | Experiment 4 — Reproducibility and Human Verification |
 
-## Reference
+All team members contributed to the final report.
 
-Northcutt, C. G., Athalye, A., & Mueller, J. (2021).
-Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks.
-NeurIPS Datasets and Benchmarks.
+## References
 
-https://arxiv.org/abs/2103.14749
+Northcutt, C. G., Athalye, A., & Mueller, J. (2021). *Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks.* NeurIPS Datasets and Benchmarks.
+
+[Paper](https://arxiv.org/abs/2103.14749)
+
+Peterson, J. C., Battleday, R. M., Griffiths, T. L., & Russakovsky, O. (2019). *Human Uncertainty Makes Classification More Robust.* ICCV.
