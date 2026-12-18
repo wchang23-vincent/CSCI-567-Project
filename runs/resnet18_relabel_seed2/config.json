@@ -1,0 +1,98 @@
+{
+  "started": "2026-12-12 02:10:35",
+  "finished": "2026-12-12 02:18:10",
+  "argv": [
+    "C:\\Users\\upton\\Downloads\\567 project\\src\\train.py",
+    "--model",
+    "resnet18",
+    "--cond",
+    "relabel",
+    "--seed",
+    "2"
+  ],
+  "recipe": {
+    "epochs": 100,
+    "batch_size": 512,
+    "eval_batch_size": 1000,
+    "optimizer": "sgd",
+    "peak_lr": 0.2,
+    "momentum": 0.9,
+    "nesterov": true,
+    "weight_decay": 0.0005,
+    "warmup_frac": 0.05,
+    "label_smoothing": 0.0,
+    "augmentation": {
+      "random_crop_pad": 4,
+      "horizontal_flip": true
+    },
+    "precision": "bf16_autocast",
+    "memory_format": "channels_last",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "conditions": [
+      "orig",
+      "relabel",
+      "remove_flagged",
+      "remove_random"
+    ],
+    "primary_pair": [
+      "vgg11",
+      "vgg19"
+    ],
+    "secondary_pair": [
+      "resnet18",
+      "resnet50"
+    ],
+    "cleanlab": {
+      "cv_model": "resnet18",
+      "n_folds": 5,
+      "cv_seed": 0,
+      "remove_random_seed": 12345
+    }
+  },
+  "epochs_effective": 100,
+  "timing_only": false,
+  "environment": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "gpu_capability": [
+      8,
+      6
+    ],
+    "gpu_total_mem_bytes": 25769148416,
+    "nvidia_driver": "610.88",
+    "cuda_version_torch_built_with": "12.8",
+    "cudnn_version": 91900,
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "numpy": "2.5.4",
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "hostname": "leo-pc",
+    "git_commit": "bd0a4ae4b7021a31d689b223f3446a707b558f1a"
+  },
+  "metrics": {
+    "model": "resnet18",
+    "cond": "relabel",
+    "seed": 2,
+    "epochs": 100,
+    "n_train": 50000,
+    "n_params": 11173962,
+    "wall_seconds": 445.77,
+    "mean_epoch_seconds": 4.455,
+    "median_epoch_seconds": 4.298,
+    "final_train_loss": 0.0014797296142578125,
+    "final_train_acc_augmented": 0.99998,
+    "peak_gpu_mem_bytes": 1867487232,
+    "test_acc_original_labels": 0.9368,
+    "train_acc_own_labels_clean": 0.99998,
+    "n_flagged_train": 1322,
+    "flagged_train_acc_vs_original": 0.0007564296520423601,
+    "flagged_train_acc_vs_cleanlab_suggestion": 0.9992435703479576,
+    "n_flagged_in_training_set": 1322
+  }
+}

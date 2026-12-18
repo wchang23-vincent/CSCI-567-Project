@@ -710,3 +710,38 @@ Preventing a repeat (pausing updates, etc.) is left to the humans.
    also copied to `artifacts/early_vgg/`) → the 40 ResNet runs → full `src.analyze`.
    `src.analyze` already handles a model subset (`--models`, and it drops incomplete pairs),
    so it was not modified.
+
+2026-12-12: Git history squashed into a single commit; the commit hashes recorded in older LOG.md entries, in STATUS.md and in each run's `config.json` (`git_commit`) refer to the local branch `backup-history` (old `main`, tip `e7d0586`).
+
+## 2026-12-12 14:05 — Second Windows Update restart; resumed with `run_finish.sh`
+
+**What happened.** `runs/main.log` stops at 07:29:09, epoch 93/100 of `resnet50_relabel_seed3`.
+The System event log shows event 1074 at 07:29:08: `MoUsoCoreWorker.exe` initiated a planned
+restart as SYSTEM ("Service Pack (planned)"), the same cause as 2026-11-20. Event log stopped
+07:29:21, boot 07:29:44. The `fork: retry: Resource temporarily unavailable` /
+`exit code 0xC000026B` lines in `runs/main.err.log` were written during shutdown; no run failed
+and `runs/failures.log` does not exist.
+
+**State at the restart.** 68/80 Phase 3 runs had `done.flag`: VGG-11 20, VGG-19 20,
+ResNet-18 20, ResNet-50 8 (`orig` seeds 0–4, `relabel` seeds 0–2).
+
+**Recovery.**
+1. `runs/resnet50_relabel_seed3/` (only `train_log.csv`, no `done.flag`) deleted; it retrains
+   from scratch.
+2. Old logs kept as `runs/main_2026-12-12a.log` and `runs/main_2026-12-12a.err.log`.
+3. New `scripts/run_finish.sh`: `run_main.sh --with-secondary` then the final `src.analyze`.
+   It is `run_resume.sh` without the already-done early VGG analysis, and does not rerun
+   Phase 2. Launched 14:03:40 via `scripts/launch_background.ps1` (PID in `runs/main.pid`);
+   confirmed it skipped all 68 finished runs and started `resnet50_relabel_seed3` epoch 1.
+4. ETA: 12 runs × ~24.75 min → final `RESULTS.md` ~19:00 on 2026-12-12.
+
+Windows Update was not paused; that is left to the humans.
+
+## 2026-12-12 18:53 — Phase 3 and final Phase 4 complete
+
+`scripts/run_finish.sh` trained the remaining 12 ResNet-50 runs with no failures
+(`runs/failures.log` does not exist, `runs/main.err.log` is empty), then ran the full
+`src.analyze`: `=== ALL DONE 2026-12-12 18:53:29 ===`. 80/80 Phase 3 runs have `done.flag`.
+Final outputs: `RESULTS.md`, `artifacts/phase4_results.json`, `figures/main_wronglabel_rate.png`,
+`figures/main_wronglabel_rate_resnet.png`, `figures/acc_by_ambiguity.png`,
+`figures/acc_by_ambiguity_resnet.png`.
